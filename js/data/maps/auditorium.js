@@ -13,8 +13,8 @@ export const auditorium = {
     '........==============........',
     '........==============........',
     '..............................',
-    '....#.....................#...',
-    '....#.....................#...',
+    '....#....................#....',
+    '....#....................#....',
     '..............................',
     '..............................',
     '..............................',
@@ -36,6 +36,12 @@ export const auditorium = {
     // 객석: 플레이어(14, 13) 양옆
     { id: 'friend_taehun', col: 13, row: 13 },
     { id: 'friend_boseong', col: 15, row: 13 },
+  ],
+  // 동아리실 입구 (E로 입장). 문은 왼쪽 벽에 있음
+  objects: [
+    { type: 'door', id: 'door_hanryuae', label: '한류애', prompt: '입장', col: 1, row: 4, to: 'club_hanryuae' },
+    { type: 'door', id: 'door_escoffier', label: '에스코피에', prompt: '입장', col: 1, row: 9, to: 'club_escoffier' },
+    { type: 'door', id: 'door_neulpum', label: '늘픔', prompt: '입장', col: 1, row: 14, to: 'club_neulpum' },
   ],
   exits: [
     // 아래쪽 문으로 나가면 맵 B

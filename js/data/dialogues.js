@@ -58,6 +58,17 @@ export const dialogues = {
     { speaker: '구익쌤', text: '이제 자유롭게 학교를 둘러보고 원하는 동아리를 선택하세요.' },
   ],
 
+  // 동아리실 메인 캐릭터 (TODO: 실제 대사로 교체)
+  taehun_club_intro: [
+    { speaker: '태훈', text: 'TODO' },
+  ],
+  boseong_club_intro: [
+    { speaker: '보성', text: 'TODO' },
+  ],
+  seongju_club_intro: [
+    { speaker: '성주', text: 'TODO' },
+  ],
+
   // 컷신 뒤에 강당에서 말을 걸었을 때
   taehun_chat: [
     { speaker: '태훈', text: '아직 어디 들어갈지 모르겠노. 천천히 정해야겠다.' },

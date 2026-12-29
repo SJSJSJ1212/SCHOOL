@@ -3,6 +3,9 @@ import { mapA } from './maps/mapA.js';
 import { mapB } from './maps/mapB.js';
 import { classroom } from './maps/classroom.js';
 import { auditorium } from './maps/auditorium.js';
+import { clubHanryuae } from './maps/clubHanryuae.js';
+import { clubEscoffier } from './maps/clubEscoffier.js';
+import { clubNeulpum } from './maps/clubNeulpum.js';
 
 export const startMapId = 'mapA'; // 게임을 시작하는 맵
 
@@ -11,4 +14,7 @@ export const maps = {
   mapB,
   classroom,
   auditorium,
+  club_hanryuae: clubHanryuae,
+  club_escoffier: clubEscoffier,
+  club_neulpum: clubNeulpum,
 };

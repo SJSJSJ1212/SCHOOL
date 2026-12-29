@@ -12,8 +12,8 @@ export const quests = {
   },
   // 동아리 소개 컷신이 끝나면 시작되는 퀘스트
   choose_club: {
-    title: '동아리 선택하기',
-    objective: '원하는 동아리를 선택하자',
+    title: '동아리를 선택하자',
+    objective: '각 동아리를 둘러보고 원하는 동아리를 선택하자.',
     type: 'main',
   },
   quest_intro: {
