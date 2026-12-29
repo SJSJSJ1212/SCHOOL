@@ -3,13 +3,18 @@ import { InputManager } from './input.js';
 import { Player } from '../world/player.js';
 import { TileMap } from '../world/map.js';
 import { Camera } from '../world/camera.js';
+import { NPC } from '../world/npc.js';
 import { testMap } from '../data/maps.js';
+import { characters } from '../data/characters.js';
 
 const SCREEN_WIDTH = 640;
 const SCREEN_HEIGHT = 480;
 
 // 한 프레임의 최대 시간(초). 탭을 바꿨다 돌아왔을 때 값이 튀지 않게 함
 const MAX_DELTA_TIME = 0.05;
+
+// 대화할 수 있는 거리 (중심 사이의 픽셀 거리)
+const INTERACT_DISTANCE = 56;
 
 export class Game {
   constructor(canvas) {
@@ -25,6 +30,9 @@ export class Game {
     // 맵 중앙에서 시작 (32는 플레이어 크기)
     this.player = new Player((this.map.width - 32) / 2, (this.map.height - 32) / 2);
     this.camera.follow(this.player, this.map);
+
+    this.npcs = characters.map((data) => new NPC(data, this.map.tileSize));
+    this.nearbyNpc = null; // 지금 대화할 수 있는 NPC
 
     this.lastTime = null;
     this.deltaTime = 0;
@@ -50,8 +58,39 @@ export class Game {
   // 게임 상태를 갱신
   update(deltaTime) {
     this.elapsedTime += deltaTime;
-    this.player.update(deltaTime, this.input, this.map);
+    this.player.update(deltaTime, this.input, this.map, this.npcs);
     this.camera.follow(this.player, this.map);
+
+    this.nearbyNpc = this.findNearbyNpc();
+    if (this.nearbyNpc && this.input.wasPressed('KeyE')) {
+      this.interact(this.nearbyNpc);
+    }
+
+    this.input.endFrame();
+  }
+
+  // 대화 거리 안에서 가장 가까운 NPC를 찾음 (없으면 null)
+  findNearbyNpc() {
+    let nearest = null;
+    let nearestDistance = INTERACT_DISTANCE;
+
+    for (const npc of this.npcs) {
+      const distance = Math.hypot(
+        npc.x + npc.width / 2 - (this.player.x + this.player.width / 2),
+        npc.y + npc.height / 2 - (this.player.y + this.player.height / 2)
+      );
+      if (distance <= nearestDistance) {
+        nearest = npc;
+        nearestDistance = distance;
+      }
+    }
+
+    return nearest;
+  }
+
+  // 나중에 여기서 대화 시스템을 호출
+  interact(npc) {
+    console.log(npc.name);
   }
 
   // 화면을 그림
@@ -62,7 +101,9 @@ export class Game {
     ctx.save();
     ctx.translate(-Math.round(camera.x), -Math.round(camera.y));
     this.map.render(ctx, camera);
+    for (const npc of this.npcs) npc.render(ctx);
     this.player.render(ctx);
+    if (this.nearbyNpc) this.renderInteractHint(this.nearbyNpc);
     ctx.restore();
 
     // 화면 고정 정보: 카메라의 영향을 받지 않음
@@ -72,5 +113,20 @@ export class Game {
     ctx.font = '16px sans-serif';
     ctx.fillText(`실행 시간: ${this.elapsedTime.toFixed(1)}초`, 16, 28);
     ctx.fillText(`FPS: ${fps}`, 16, 52);
+  }
+
+  // NPC 머리 위에 안내 문구 표시
+  renderInteractHint(npc) {
+    const { ctx } = this;
+    const centerX = npc.x + npc.width / 2;
+
+    ctx.save();
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.75)';
+    ctx.fillRect(centerX - 36, npc.y - 28, 72, 22);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '14px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('E : 대화', centerX, npc.y - 12);
+    ctx.restore();
   }
 }

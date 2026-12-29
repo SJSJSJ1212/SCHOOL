@@ -10,13 +10,13 @@ export class Player {
     this.speed = 180; // 초당 픽셀
   }
 
-  // map: 충돌 확인과 이동 범위 제한에 사용
-  update(deltaTime, input, map) {
-    this.move(deltaTime, input, map);
+  // map: 벽 충돌과 이동 범위, obstacles: NPC 등 통과할 수 없는 대상
+  update(deltaTime, input, map, obstacles) {
+    this.move(deltaTime, input, map, obstacles);
     this.clampToBounds(map);
   }
 
-  move(deltaTime, input, map) {
+  move(deltaTime, input, map, obstacles) {
     let directionX = 0;
     let directionY = 0;
 
@@ -34,7 +34,8 @@ export class Player {
       this,
       (directionX / length) * distance,
       (directionY / length) * distance,
-      map
+      map,
+      obstacles
     );
   }
 
