@@ -28,8 +28,7 @@ export const clubNeulpum = {
       id: 'club_neulpum_leader', col: 9, row: 4, dialogueId: 'neulpum_room_talk',
       dialogueRules: [
         { when: { club: 'neulpum' }, dialogueId: 'neulpum_leader_member' },
-        { when: { hasClub: true }, dialogueId: 'neulpum_leader_closed' },
-        { when: { rejectedBy: 'neulpum' }, dialogueId: 'neulpum_leader_closed' },
+        { when: { applied: true }, dialogueId: 'neulpum_leader_closed' }, // 지원은 한 번만 가능
       ],
     },
     // 메인 캐릭터: 임시 대사(TODO), 실제 대사는 dialogues.js에서 작성

@@ -6,7 +6,7 @@ export const characters = {
   friend_boseong: { id: 'friend_boseong', name: '보성', dialogueId: 'boseong_chat', color: '#fb923c' },
   // 한류애 메인 캐릭터
   friend_chanhwan: { id: 'friend_chanhwan', name: '찬환', dialogueId: 'chanhwan_chat', color: '#a3e635' },
-  // 한류애 면접에서 탈락한 학생. 플레이어와 같은 '탈락 루트'의 핵심 캐릭터 (아직 맵에 배치하지 않음)
+  // 한류애 면접에서 탈락한 학생. 플레이어와 같은 '탈락 루트'의 핵심 캐릭터 (한류애 면접실에 등장, 탈락 루트의 이야기는 이후 작성)
   friend_taehun: { id: 'friend_taehun', name: '태훈', dialogueId: 'taehun_chat', color: '#fbbf24', route: 'rejected' },
   friend_seongju: { id: 'friend_seongju', name: '성주', dialogueId: 'seongju_club_intro', color: '#f0abfc' },
   teacher_kim: { id: 'teacher_kim', name: '구익쌤', dialogueId: 'kim_intro', color: '#34d399' },

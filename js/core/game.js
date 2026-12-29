@@ -28,7 +28,7 @@ const MAX_DELTA_TIME = 0.05;
 // 컷신을 건너뛰는 키 (나중에 메뉴 키와 겹치면 여기서 변경)
 const CUTSCENE_SKIP_KEY = 'Escape';
 
-// 이미 동아리에 가입한 저장으로 시작할 때 이어서 시작하는 맵 (위치 저장이 생기기 전까지의 임시 처리)
+// 이미 면접을 마친(합격/불합격) 저장으로 시작할 때 이어서 시작하는 맵 (위치 저장이 생기기 전까지의 임시 처리)
 const RESUME_MAP_ID = 'auditorium';
 
 export class Game {
@@ -53,10 +53,10 @@ export class Game {
     this.progress = new ProgressManager(this.events);
     new QuestHud(canvas.parentElement, this.events);
 
-    // 시작 맵의 playerStart 위치에서 시작 (이미 동아리에 가입했다면 시작 컷신은 건너뛰고 강당에서 시작)
-    const hasJoinedClub = this.playerData.club !== null;
+    // 시작 맵의 playerStart 위치에서 시작 (이미 면접을 마친 저장이면 시작 컷신은 건너뛰고 강당에서 시작)
+    const hasFinishedInterview = this.playerData.route !== null;
     this.scene = new SceneManager(new MapLoader(maps, characters), this.events);
-    this.scene.load(hasJoinedClub ? RESUME_MAP_ID : startMapId, null, this.player);
+    this.scene.load(hasFinishedInterview ? RESUME_MAP_ID : startMapId, null, this.player);
     this.camera.follow(this.player, this.scene.map);
 
     const dialogueBox = new DialogueBox(canvas.parentElement);
@@ -85,7 +85,7 @@ export class Game {
     this.elapsedTime = 0; // 루프 동작 확인용
 
     // 게임 시작 후 바로 컷신 실행 (필요 없으면 이 줄을 지우면 됨)
-    if (!hasJoinedClub) this.cutscene.play('intro_test');
+    if (!hasFinishedInterview) this.cutscene.play('intro_test');
   }
 
   start() {

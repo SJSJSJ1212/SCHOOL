@@ -1,4 +1,5 @@
 // 늘픔 면접실 데이터 (# 는 면접관 책상)
+// 면접 순서는 cutscenes.js의 면접 컷신에서 정함 (후보가 책상 앞(9, 7)으로 나가 면접을 봄)
 export const interviewNeulpum = {
   name: '면접실 (늘픔)',
   tileSize: 32,
@@ -21,11 +22,14 @@ export const interviewNeulpum = {
     '....................',
     '....................',
   ],
-  playerStart: { col: 9, row: 12 },
+  // 플레이어는 오른쪽 대기석에서 시작해 마지막 순서로 면접을 봄
+  playerStart: { col: 13, row: 11 },
   npcs: [
-    // 면접관(동아리장)은 책상 뒤, 메인 캐릭터는 오른쪽 아래에서 합격 후 다가옴
+    // 면접관(동아리장)은 책상 뒤
     { id: 'club_neulpum_leader', col: 9, row: 3 },
-    { id: 'friend_seongju', col: 16, row: 12 },
+    // 먼저 면접을 보는 후보들은 왼쪽 대기석에 서 있음
+    // 성주: 첫 번째 면접자 (합격)
+    { id: 'friend_seongju', col: 5, row: 11 },
   ],
   exits: [
     // 아래쪽 출입구: 동아리실로 돌아감

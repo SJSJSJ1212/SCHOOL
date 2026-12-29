@@ -61,14 +61,27 @@ const clubIntro = [
 
 // 동아리 면접 컷신 세트 (면접 / 합격 / 불합격). 동아리마다 구조가 같아서 한 번에 만듦
 //   club: 동아리 id, interviewMap: 면접실 맵 id, clubMap: 동아리실 맵 id
-//   mainId: 동아리의 메인 캐릭터 id (합격하면 다가와서 환영)
-function clubInterview({ club, interviewMap, clubMap, mainId }) {
+//   mainId: 동아리의 메인 캐릭터 id (플레이어가 합격하면 다가와서 환영)
+//   candidates: 플레이어보다 먼저 면접을 보는 후보들 (순서대로)
+//     { npcId, dialogueId(면접 대화), leaveTo(면접 후 가는 위치) }
+const DESK_FRONT = { col: 9, row: 7 }; // 면접관 책상 앞
+
+function clubInterview({ club, interviewMap, clubMap, mainId, candidates }) {
+  // 후보 한 명: 책상 앞으로 나감 -> 면접 -> 대기석으로 돌아감
+  const candidateSteps = candidates.flatMap((candidate) => [
+    { type: 'moveNpc', npcId: candidate.npcId, to: DESK_FRONT, speed: 100 },
+    { type: 'dialogue', dialogueId: candidate.dialogueId },
+    { type: 'moveNpc', npcId: candidate.npcId, to: candidate.leaveTo, speed: 100 },
+  ]);
+
   return {
-    // 동아리실에서 '지원한다'를 고르면 재생: 면접실로 이동해 질문을 받음
+    // 동아리실에서 '지원한다'를 고르면 재생: 면접실로 이동 -> 먼저 온 후보들의 면접 -> 플레이어 면접 질문
     // 질문의 선택지가 합격/불합격 컷신을 이어서 재생함 (dialogues.js의 cutscene 항목)
     [`interview_${club}`]: [
       { type: 'sceneTransition', mapId: interviewMap },
-      { type: 'movePlayer', to: { col: 9, row: 7 }, speed: 120 },
+      { type: 'wait', duration: 0.5 },
+      ...candidateSteps,
+      { type: 'movePlayer', to: DESK_FRONT, speed: 120 },
       { type: 'wait', duration: 0.5 },
       { type: 'dialogue', dialogueId: `interview_question_${club}` },
     ],
@@ -81,7 +94,7 @@ function clubInterview({ club, interviewMap, clubMap, mainId }) {
       { type: 'questComplete', questId: 'choose_club' },
       { type: 'sceneTransition', mapId: clubMap },
     ],
-    // 불합격: 동아리장의 말 -> 불합격 기록(저장) -> 동아리실로 복귀
+    // 불합격: 동아리장의 말 -> 탈락 루트 기록(저장) -> 동아리실로 복귀
     [`interview_fail_${club}`]: [
       { type: 'dialogue', dialogueId: `interview_failed_${club}` },
       { type: 'rejectClub', clubId: club },
@@ -97,7 +110,23 @@ export const cutscenes = {
   club_intro: clubIntro,
 
   // 동아리 가입 면접 (한식 / 양식 / 일식)
-  ...clubInterview({ club: 'hanryuae', interviewMap: 'interview_room_hanryuae', clubMap: 'club_hanryuae', mainId: 'friend_chanhwan' }),
-  ...clubInterview({ club: 'escoffier', interviewMap: 'interview_room_escoffier', clubMap: 'club_escoffier', mainId: 'friend_boseong' }),
-  ...clubInterview({ club: 'neulpum', interviewMap: 'interview_room_neulpum', clubMap: 'club_neulpum', mainId: 'friend_seongju' }),
+  ...clubInterview({
+    club: 'hanryuae', interviewMap: 'interview_room_hanryuae', clubMap: 'club_hanryuae', mainId: 'friend_chanhwan',
+    candidates: [
+      { npcId: 'friend_chanhwan', dialogueId: 'interview_chanhwan_hanryuae', leaveTo: { col: 16, row: 11 } },
+      { npcId: 'friend_taehun', dialogueId: 'interview_taehun_hanryuae', leaveTo: { col: 2, row: 11 } },
+    ],
+  }),
+  ...clubInterview({
+    club: 'escoffier', interviewMap: 'interview_room_escoffier', clubMap: 'club_escoffier', mainId: 'friend_boseong',
+    candidates: [
+      { npcId: 'friend_boseong', dialogueId: 'interview_boseong_escoffier', leaveTo: { col: 16, row: 11 } },
+    ],
+  }),
+  ...clubInterview({
+    club: 'neulpum', interviewMap: 'interview_room_neulpum', clubMap: 'club_neulpum', mainId: 'friend_seongju',
+    candidates: [
+      { npcId: 'friend_seongju', dialogueId: 'interview_seongju_neulpum', leaveTo: { col: 16, row: 11 } },
+    ],
+  }),
 };

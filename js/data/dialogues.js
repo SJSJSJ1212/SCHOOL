@@ -100,7 +100,7 @@ export const dialogues = {
       ],
     },
   ],
-  // 이 동아리에 가입한 뒤 (임시 대사)
+  // 이 동아리에 합격한 뒤 (임시 대사)
   hanryuae_leader_member: [
     { speaker: '한류애 동아리장', text: '우리 동아리의 부원이 된 걸 다시 한번 환영합니다.' },
   ],
@@ -110,21 +110,21 @@ export const dialogues = {
   neulpum_leader_member: [
     { speaker: '늘픔 동아리장', text: '우리 동아리의 부원이 된 걸 다시 한번 환영합니다.' },
   ],
-  // 지원할 수 없을 때: 다른 동아리에 가입했거나, 이 동아리에서 불합격한 뒤 (임시 대사)
+  // 지원할 수 없을 때: 이미 지원을 마쳤을 때 (다른 동아리에 합격했거나, 불합격한 뒤) (임시 대사)
   hanryuae_leader_closed: [
-    { speaker: '한류애 동아리장', text: '지금은 신입 부원을 받지 않습니다.' },
+    { speaker: '한류애 동아리장', text: '지원은 한 번만 할 수 있어요. 이미 지원을 마치셨군요.' },
   ],
   escoffier_leader_closed: [
-    { speaker: '에스코피에 동아리장', text: '지금은 신입 부원을 받지 않습니다.' },
+    { speaker: '에스코피에 동아리장', text: '지원은 한 번만 할 수 있어요. 이미 지원을 마치셨군요.' },
   ],
   neulpum_leader_closed: [
-    { speaker: '늘픔 동아리장', text: '지금은 신입 부원을 받지 않습니다.' },
+    { speaker: '늘픔 동아리장', text: '지원은 한 번만 할 수 있어요. 이미 지원을 마치셨군요.' },
   ],
 
   // ===== 동아리 가입: 면접 (질문 하나, 정답은 마지막 선택지) =====
   // 선택지의 cutscene: 정답이면 합격 컷신, 오답이면 불합격 컷신
   interview_question_hanryuae: [
-    { speaker: '한류애 동아리장', text: '그럼 면접을 시작하겠습니다.' },
+    { speaker: '한류애 동아리장', text: '다음 지원자, 면접을 시작하겠습니다.' },
     {
       speaker: '한류애 동아리장',
       text: '만들 줄 아는 음식은?',
@@ -137,7 +137,7 @@ export const dialogues = {
     },
   ],
   interview_question_escoffier: [
-    { speaker: '에스코피에 동아리장', text: '그럼 면접을 시작하겠습니다.' },
+    { speaker: '에스코피에 동아리장', text: '다음 지원자, 면접을 시작하겠습니다.' },
     {
       speaker: '에스코피에 동아리장',
       text: '만들 줄 아는 음식은?',
@@ -150,7 +150,7 @@ export const dialogues = {
     },
   ],
   interview_question_neulpum: [
-    { speaker: '늘픔 동아리장', text: '그럼 면접을 시작하겠습니다.' },
+    { speaker: '늘픔 동아리장', text: '다음 지원자, 면접을 시작하겠습니다.' },
     {
       speaker: '늘픔 동아리장',
       text: '만들 줄 아는 음식은?',
@@ -163,7 +163,38 @@ export const dialogues = {
     },
   ],
 
-  // ===== 동아리 가입: 합격 (동아리장 -> 메인 캐릭터 환영, 임시 대사) =====
+  // ===== 동아리 가입: 먼저 면접을 보는 메인 캐릭터들 (세부 질문은 임시 대사) =====
+  // 한류애: 찬환은 합격, 태훈은 불합격
+  interview_chanhwan_hanryuae: [
+    { speaker: '한류애 동아리장', text: '간단히 자기소개와 지원 동기를 말씀해 주세요.' },
+    { speaker: '찬환', text: '한식을 제대로 배워서 새로운 메뉴를 만들어 보고 싶습니다.' },
+    { speaker: '한류애 동아리장', text: '좋은 동기네요. 합격입니다.' },
+  ],
+  interview_taehun_hanryuae: [
+    { speaker: '한류애 동아리장', text: '자신의 단점이 무엇인가요?' },
+    { speaker: '태훈', text: '저는 단점이 없는 게 단점인 것 같습니다.' },
+    { speaker: '한류애 동아리장', text: '자신을 객관적으로 돌아볼 줄 아는 것도 중요한 능력입니다.' },
+    { speaker: '한류애 동아리장', text: '아쉽지만 이번에는 불합격입니다.' },
+    { speaker: '태훈', text: '네...? 아, 아니... 그게 그런 뜻이 아니라...' },
+  ],
+  // 에스코피에: 보성은 합격
+  interview_boseong_escoffier: [
+    { speaker: '에스코피에 동아리장', text: '장점이 무엇인가요?' },
+    { speaker: '보성', text: '얼굴인 것 같습니다!' },
+    { speaker: '에스코피에 동아리장', text: '엄... 자신감은 높네요.' },
+    { speaker: '에스코피에 동아리장', text: '...그래도 합격입니다.' },
+    { speaker: '보성', text: '앗싸! 감사합니다!' },
+  ],
+  // 늘픔: 성주는 합격
+  interview_seongju_neulpum: [
+    { speaker: '늘픔 동아리장', text: '잘하는 요리가 무엇인가요?' },
+    { speaker: '성주', text: '음... 불닭...?' },
+    { speaker: '늘픔 동아리장', text: '...' },
+    { speaker: '늘픔 동아리장', text: '합격!!!' },
+    { speaker: '성주', text: '어... 어? 제가요...? 감사합니다...?' },
+  ],
+
+  // ===== 동아리 가입: 플레이어 합격 (동아리장 -> 메인 캐릭터 환영, 임시 대사) =====
   interview_passed_hanryuae: [
     { speaker: '한류애 동아리장', text: '합격입니다.' },
   ],

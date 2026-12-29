@@ -1,6 +1,6 @@
 // 저장/불러오기: 브라우저 localStorage에 저장 (같은 브라우저에서 유지됨)
-// 저장 데이터 예: { playerName: '철수', club: 'hanryuae', rejectedClubs: [] }
-// 예전 저장(이름만 있음)도 그대로 불러올 수 있음
+// 저장 데이터 예: { playerName: '철수', club: 'hanryuae', appliedClub: 'hanryuae', route: 'club' }
+// 예전 저장(이름만 있거나, club / rejectedClubs 형식)도 그대로 불러올 수 있음
 import { PlayerData } from './playerData.js';
 
 const SAVE_KEY = 'school-game-save';
@@ -15,8 +15,18 @@ export class SaveManager {
 
     const playerData = new PlayerData(saved.playerName);
     if (typeof saved.club === 'string') playerData.club = saved.club;
-    if (Array.isArray(saved.rejectedClubs)) {
-      playerData.rejectedClubs = saved.rejectedClubs.filter((id) => typeof id === 'string');
+    if (typeof saved.appliedClub === 'string') playerData.appliedClub = saved.appliedClub;
+    if (saved.route === 'club' || saved.route === 'rejected') playerData.route = saved.route;
+
+    // 이전 단계 저장 호환: 지원/루트 정보가 없으면 가입(club)과 불합격(rejectedClubs) 기록으로 채움
+    if (playerData.appliedClub === null) {
+      if (playerData.club !== null) {
+        playerData.appliedClub = playerData.club;
+        playerData.route = 'club';
+      } else if (Array.isArray(saved.rejectedClubs) && typeof saved.rejectedClubs[0] === 'string') {
+        playerData.appliedClub = saved.rejectedClubs[0];
+        playerData.route = 'rejected';
+      }
     }
     return playerData;
   }
@@ -25,7 +35,8 @@ export class SaveManager {
     this.write({
       playerName: playerData.name,
       club: playerData.club,
-      rejectedClubs: playerData.rejectedClubs,
+      appliedClub: playerData.appliedClub,
+      route: playerData.route,
     });
   }
 
