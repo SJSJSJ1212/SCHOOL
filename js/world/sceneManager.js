@@ -1,11 +1,7 @@
-// 현재 맵과 맵 전환을 관리
-import { TileMap } from './map.js';
-import { NPC } from './npc.js';
-
+// 현재 맵과 맵 전환을 관리 (맵 만들기는 MapLoader가 담당)
 export class SceneManager {
-  constructor(maps, characters) {
-    this.maps = maps;
-    this.characters = characters;
+  constructor(mapLoader) {
+    this.loader = mapLoader;
     this.name = '';
     this.map = null;
     this.npcs = [];
@@ -13,22 +9,20 @@ export class SceneManager {
   }
 
   // 맵을 불러오고 플레이어를 시작 위치(타일 칸)로 이동
+  // spawn을 생략하면 맵의 playerStart를 사용
   load(mapId, spawn, player) {
-    const data = this.maps[mapId];
-    if (!data) {
-      console.warn(`맵을 찾을 수 없습니다: ${mapId}`);
-      return;
-    }
+    const scene = this.loader.load(mapId);
+    if (!scene) return false;
 
-    this.name = data.name;
-    this.map = new TileMap(data);
-    this.exits = data.exits;
-    this.npcs = this.characters
-      .filter((character) => character.mapId === mapId)
-      .map((character) => new NPC(character, this.map.tileSize));
+    this.name = scene.name;
+    this.map = scene.map;
+    this.npcs = scene.npcs;
+    this.exits = scene.exits;
 
-    player.x = spawn.col * this.map.tileSize;
-    player.y = spawn.row * this.map.tileSize;
+    const start = spawn ?? scene.playerStart;
+    player.x = start.col * this.map.tileSize;
+    player.y = start.row * this.map.tileSize;
+    return true;
   }
 
   // 플레이어 중심이 출입구에 들어갔으면 맵을 전환하고 true 반환
@@ -44,8 +38,7 @@ export class SceneManager {
     );
     if (!exit) return false;
 
-    this.load(exit.to, exit.spawn, player);
-    return true;
+    return this.load(exit.to, exit.spawn, player);
   }
 
   renderExits(ctx) {

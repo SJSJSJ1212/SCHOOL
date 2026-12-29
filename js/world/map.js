@@ -1,9 +1,5 @@
-// 타일맵: 타일 정보를 관리하고 그림
-const TILE_FLOOR = 0;
-const TILE_WALL = 1;
-
-// 지나갈 수 없는 타일 종류 (가구 등이 생기면 여기에 추가)
-const SOLID_TILES = new Set([TILE_WALL]);
+// 타일맵: 맵 데이터의 타일 글자를 타일 종류로 바꿔 보관하고 그림
+import { tileTypes } from '../data/tiles.js';
 
 export class TileMap {
   constructor(mapData) {
@@ -12,24 +8,9 @@ export class TileMap {
     this.rows = mapData.rows;
     this.width = this.columns * this.tileSize; // 픽셀 단위
     this.height = this.rows * this.tileSize;
-    this.tiles = this.createTiles(mapData.walls);
-  }
 
-  // 벽 목록을 2차원 타일 배열로 변환
-  createTiles(walls) {
-    const tiles = Array.from({ length: this.rows }, () =>
-      new Array(this.columns).fill(TILE_FLOOR)
-    );
-
-    for (const wall of walls) {
-      for (let row = wall.y; row < wall.y + wall.height; row++) {
-        for (let col = wall.x; col < wall.x + wall.width; col++) {
-          tiles[row][col] = TILE_WALL;
-        }
-      }
-    }
-
-    return tiles;
+    // 글자 -> 타일 종류 (충돌 정보 solid도 여기서 결정됨)
+    this.grid = mapData.tiles.map((line) => [...line].map((char) => tileTypes[char]));
   }
 
   // 맵 밖도 막힌 곳으로 취급
@@ -37,7 +18,7 @@ export class TileMap {
     if (col < 0 || row < 0 || col >= this.columns || row >= this.rows) {
       return true;
     }
-    return SOLID_TILES.has(this.tiles[row][col]);
+    return this.grid[row][col].solid;
   }
 
   render(ctx, camera) {
@@ -51,11 +32,8 @@ export class TileMap {
 
     for (let row = startRow; row <= endRow; row++) {
       for (let col = startCol; col <= endCol; col++) {
-        if (this.tiles[row][col] === TILE_WALL) {
-          ctx.fillStyle = '#c98b5b';
-        } else {
-          ctx.fillStyle = (row + col) % 2 === 0 ? '#3d4166' : '#2d3047';
-        }
+        const { colors } = this.grid[row][col];
+        ctx.fillStyle = colors[(row + col) % colors.length];
         ctx.fillRect(col * size, row * size, size, size);
       }
     }

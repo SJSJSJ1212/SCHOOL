@@ -2,10 +2,11 @@
 import { InputManager } from './input.js';
 import { Player } from '../world/player.js';
 import { Camera } from '../world/camera.js';
+import { MapLoader } from '../world/mapLoader.js';
 import { SceneManager } from '../world/sceneManager.js';
 import { DialogueManager } from '../story/dialogue.js';
 import { DialogueBox } from '../ui/dialogueBox.js';
-import { maps, startPoint } from '../data/maps.js';
+import { maps, startMapId } from '../data/maps.js';
 import { characters } from '../data/characters.js';
 import { dialogues } from '../data/dialogues.js';
 
@@ -29,8 +30,9 @@ export class Game {
     this.camera = new Camera(SCREEN_WIDTH, SCREEN_HEIGHT);
     this.player = new Player(0, 0); // 위치는 맵을 불러올 때 정해짐
 
-    this.scene = new SceneManager(maps, characters);
-    this.scene.load(startPoint.mapId, startPoint.spawn, this.player);
+    // 시작 맵의 playerStart 위치에서 시작
+    this.scene = new SceneManager(new MapLoader(maps, characters));
+    this.scene.load(startMapId, null, this.player);
     this.camera.follow(this.player, this.scene.map);
     this.nearbyNpc = null; // 지금 대화할 수 있는 NPC
 
