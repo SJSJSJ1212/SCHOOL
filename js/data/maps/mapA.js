@@ -43,6 +43,16 @@ export const mapA = {
   npcs: [
     { id: 'friend_minji', col: 17, row: 14 },
   ],
+  // 상호작용 오브젝트: type은 world/objects/objectTypes.js의 이름
+  objects: [
+    { type: 'sign', id: 'sign_notice', col: 22, row: 14, dialogueId: 'sign_notice' },
+    { type: 'door', id: 'door_to_b', col: 22, row: 17, to: 'mapB', spawn: { col: 4, row: 9 } },
+    {
+      type: 'chest', id: 'chest_test', col: 20, row: 17,
+      itemId: 'test_key', openDialogueId: 'chest_open', emptyDialogueId: 'chest_empty',
+    },
+    { type: 'workbench', id: 'workbench_test', col: 18, row: 17 },
+  ],
   // 출입구(타일 칸 영역). to: 이동할 맵 id, spawn: 도착 위치(생략하면 그 맵의 playerStart)
   exits: [
     { x: 39, y: 13, width: 1, height: 3, to: 'mapB', spawn: { col: 2, row: 9 } },

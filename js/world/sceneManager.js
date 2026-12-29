@@ -7,7 +7,8 @@ export class SceneManager {
     this.mapId = null;
     this.name = '';
     this.map = null;
-    this.npcs = [];
+    this.interactables = []; // NPC, 문, 상자 등 상호작용 가능한 오브젝트
+    this.obstacles = []; // 그중 통과할 수 없는 것 (충돌에 사용)
     this.exits = [];
   }
 
@@ -20,7 +21,8 @@ export class SceneManager {
     this.mapId = mapId;
     this.name = scene.name;
     this.map = scene.map;
-    this.npcs = scene.npcs;
+    this.interactables = scene.interactables;
+    this.obstacles = scene.interactables.filter((object) => object.solid);
     this.exits = scene.exits;
 
     const start = spawn ?? scene.playerStart;

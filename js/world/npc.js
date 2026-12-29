@@ -1,26 +1,15 @@
-// NPC: 맵에 서 있는 캐릭터
-export class NPC {
+// NPC: 말을 걸 수 있는 캐릭터 (Interactable의 한 종류)
+import { Interactable } from './interactable.js';
+
+export class NPC extends Interactable {
   constructor(data, tileSize) {
-    this.id = data.id;
+    super({ ...data, type: 'npc', label: data.name, prompt: '대화' }, tileSize);
     this.name = data.name;
     this.dialogueId = data.dialogueId; // 대사는 dialogues.js에 있음
-    this.color = data.color;
-    this.x = data.col * tileSize;
-    this.y = data.row * tileSize;
-    this.width = tileSize;
-    this.height = tileSize;
   }
 
-  render(ctx) {
-    ctx.fillStyle = this.color;
-    ctx.fillRect(this.x, this.y, this.width, this.height);
-
-    // 이름표
-    ctx.save();
-    ctx.fillStyle = '#ffffff';
-    ctx.font = '12px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText(this.name, this.x + this.width / 2, this.y + this.height + 14);
-    ctx.restore();
+  // 퀘스트 상태에 맞는 대화를 시작
+  interact({ dialogue, quests }) {
+    dialogue.start(quests.getDialogueId(this.id, this.dialogueId));
   }
 }
