@@ -26,6 +26,7 @@ export const auditorium = {
     '..............................',
     '..............................',
   ],
+  // 플레이어는 객석 가운데
   playerStart: { col: 14, row: 13 },
   npcs: [
     // 무대 뒤쪽에 서 있는 세 동아리장 (컷신에서 앞으로 나왔다가 돌아감)
@@ -33,9 +34,11 @@ export const auditorium = {
     { id: 'club_escoffier_leader', col: 15, row: 2 },
     { id: 'club_neulpum_leader', col: 19, row: 2 },
     { id: 'teacher_kim', col: 6, row: 5 },
-    // 객석: 플레이어(14, 13) 양옆
+    // 객석: 플레이어(14, 13)가 가운데, 친구들이 양옆에 나란히 앉아 있음
+    { id: 'friend_taehun', col: 12, row: 13 },
     { id: 'friend_chanhwan', col: 13, row: 13 },
     { id: 'friend_boseong', col: 15, row: 13 },
+    { id: 'friend_seongju', col: 16, row: 13 },
   ],
   // 동아리실 입구 (E로 입장). 문은 왼쪽 벽에 있음
   objects: [

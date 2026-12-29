@@ -13,6 +13,7 @@ import { ProgressManager } from '../story/progress.js';
 import { CutsceneManager } from '../story/cutscene.js';
 import { DialogueBox } from '../ui/dialogueBox.js';
 import { QuestHud } from '../ui/questHud.js';
+import { PlayerNameHud } from '../ui/playerNameHud.js';
 import { maps, startMapId } from '../data/maps.js';
 import { characters } from '../data/characters.js';
 import { dialogues } from '../data/dialogues.js';
@@ -52,6 +53,7 @@ export class Game {
     this.inventory = new Inventory(this.events);
     this.progress = new ProgressManager(this.events);
     new QuestHud(canvas.parentElement, this.events);
+    this.nameHud = new PlayerNameHud(canvas.parentElement, () => this.playerData.name);
 
     // 시작 맵의 playerStart 위치에서 시작 (이미 면접을 마친 저장이면 시작 컷신은 건너뛰고 강당에서 시작)
     const hasFinishedInterview = this.playerData.route !== null;
@@ -107,6 +109,7 @@ export class Game {
   // 게임 상태를 갱신
   update(deltaTime) {
     this.elapsedTime += deltaTime;
+    this.nameHud.update(); // 화면 왼쪽 위 이름 표시를 현재 이름에 맞춤
 
     if (this.cutscene.isPlaying() && this.input.wasPressed(CUTSCENE_SKIP_KEY)) {
       this.cutscene.skip();
@@ -177,13 +180,16 @@ export class Game {
     this.interaction.renderHint(ctx);
     ctx.restore();
 
-    // 화면 고정 정보: 카메라의 영향을 받지 않음
+    // 화면 고정 정보(임시 디버그): 카메라의 영향을 받지 않음, 왼쪽 위는 이름/퀘스트 UI가 쓰므로 오른쪽 위에 표시
     const fps = this.deltaTime > 0 ? Math.round(1 / this.deltaTime) : 0;
 
+    ctx.save();
     ctx.fillStyle = '#ffffff';
     ctx.font = '16px sans-serif';
-    ctx.fillText(`실행 시간: ${this.elapsedTime.toFixed(1)}초`, 16, 28);
-    ctx.fillText(`FPS: ${fps}`, 16, 52);
-    ctx.fillText(`현재 위치: ${scene.name}`, 16, 76);
+    ctx.textAlign = 'right';
+    ctx.fillText(`실행 시간: ${this.elapsedTime.toFixed(1)}초`, SCREEN_WIDTH - 16, 28);
+    ctx.fillText(`FPS: ${fps}`, SCREEN_WIDTH - 16, 52);
+    ctx.fillText(`현재 위치: ${scene.name}`, SCREEN_WIDTH - 16, 76);
+    ctx.restore();
   }
 }

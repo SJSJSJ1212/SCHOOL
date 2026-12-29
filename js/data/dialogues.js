@@ -51,8 +51,10 @@ export const dialogues = {
   speech_escoffier: speechEscoffier,
   speech_neulpum: speechNeulpum,
   // 동아리 소개 컷신: 친구 반응
-  reaction_chanhwan: [
-    { speaker: '찬환', text: '제일 들어가기 쉬워보이노.' },
+  // 한류애 소개 후: 태훈 -> 찬환 순서로 반응
+  reaction_hanryuae: [
+    { speaker: '태훈', text: '젤 들어가기 쉬워보이노 ㅋㅋ' },
+    { speaker: '찬환', text: '비빔밥이 야르긴해~' },
   ],
   reaction_boseong: [
     { speaker: '보성', text: '가오는 양식이지 ㅋㅋ' },

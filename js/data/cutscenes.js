@@ -25,7 +25,7 @@ const prologue = [
 // 동아리 소개 연설 (강당): 동아리장 세 명이 차례로 앞으로 나와 소개
 // 동아리장은 무대 뒤쪽(맵 데이터의 위치)에서 앞쪽(15, 5)으로 나왔다가 돌아감
 const clubIntro = [
-  // 강당으로 이동: 플레이어는 객석, 찬환과 보성은 양옆
+  // 강당으로 이동: 플레이어는 객석 가운데, 태훈, 찬환, 보성, 성주는 양옆에 앉아 있음
   { type: 'sceneTransition', mapId: 'auditorium', spawn: { col: 14, row: 13 } },
   { type: 'wait', duration: 1 },
 
@@ -33,7 +33,7 @@ const clubIntro = [
   { type: 'cameraFocus', target: { npcId: 'club_hanryuae_leader' }, duration: 0.8 },
   { type: 'moveNpc', npcId: 'club_hanryuae_leader', to: { col: 15, row: 5 }, speed: 90 },
   { type: 'dialogue', dialogueId: 'speech_hanryuae' },
-  { type: 'dialogue', dialogueId: 'reaction_chanhwan' },
+  { type: 'dialogue', dialogueId: 'reaction_hanryuae' },
   { type: 'moveNpc', npcId: 'club_hanryuae_leader', to: { col: 11, row: 2 }, speed: 90 },
   { type: 'wait', duration: 0.5 },
 
