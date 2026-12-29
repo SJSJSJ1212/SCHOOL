@@ -1,0 +1,20 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #1b1b24;
+}
+
+#game-canvas {
+  /* 창 크기에 맞춰 줄어들되 4:3 비율 유지 */
+  width: min(960px, 100vw, 133.33vh);
+  aspect-ratio: 4 / 3;
+  image-rendering: pixelated;
+}
