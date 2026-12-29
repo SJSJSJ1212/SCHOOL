@@ -1,12 +1,11 @@
 // 게임 전체를 관리: Canvas 초기화, 게임 루프, 업데이트, 그리기
 import { InputManager } from './input.js';
 import { Player } from '../world/player.js';
-import { TileMap } from '../world/map.js';
 import { Camera } from '../world/camera.js';
-import { NPC } from '../world/npc.js';
+import { SceneManager } from '../world/sceneManager.js';
 import { DialogueManager } from '../story/dialogue.js';
 import { DialogueBox } from '../ui/dialogueBox.js';
-import { testMap } from '../data/maps.js';
+import { maps, startPoint } from '../data/maps.js';
 import { characters } from '../data/characters.js';
 import { dialogues } from '../data/dialogues.js';
 
@@ -27,14 +26,12 @@ export class Game {
     this.ctx = canvas.getContext('2d');
 
     this.input = new InputManager();
-    this.map = new TileMap(testMap);
     this.camera = new Camera(SCREEN_WIDTH, SCREEN_HEIGHT);
+    this.player = new Player(0, 0); // 위치는 맵을 불러올 때 정해짐
 
-    // 맵 중앙에서 시작 (32는 플레이어 크기)
-    this.player = new Player((this.map.width - 32) / 2, (this.map.height - 32) / 2);
-    this.camera.follow(this.player, this.map);
-
-    this.npcs = characters.map((data) => new NPC(data, this.map.tileSize));
+    this.scene = new SceneManager(maps, characters);
+    this.scene.load(startPoint.mapId, startPoint.spawn, this.player);
+    this.camera.follow(this.player, this.scene.map);
     this.nearbyNpc = null; // 지금 대화할 수 있는 NPC
 
     const dialogueBox = new DialogueBox(canvas.parentElement);
@@ -81,13 +78,14 @@ export class Game {
     console.log('선택 결과:', result);
   }
 
-  // 탐험 상태: 이동, 카메라, NPC 상호작용
+  // 탐험 상태: 이동, 맵 전환, 카메라, NPC 상호작용
   updateExploration(deltaTime) {
-    this.player.update(deltaTime, this.input, this.map, this.npcs);
-    this.camera.follow(this.player, this.map);
+    this.player.update(deltaTime, this.input, this.scene.map, this.scene.npcs);
+    const changedScene = this.scene.checkExits(this.player);
+    this.camera.follow(this.player, this.scene.map);
 
     this.nearbyNpc = this.findNearbyNpc();
-    if (this.nearbyNpc && this.input.wasPressed('KeyE')) {
+    if (!changedScene && this.nearbyNpc && this.input.wasPressed('KeyE')) {
       this.interact(this.nearbyNpc);
     }
   }
@@ -97,7 +95,7 @@ export class Game {
     let nearest = null;
     let nearestDistance = INTERACT_DISTANCE;
 
-    for (const npc of this.npcs) {
+    for (const npc of this.scene.npcs) {
       const distance = Math.hypot(
         npc.x + npc.width / 2 - (this.player.x + this.player.width / 2),
         npc.y + npc.height / 2 - (this.player.y + this.player.height / 2)
@@ -117,13 +115,18 @@ export class Game {
 
   // 화면을 그림
   render() {
-    const { ctx, camera } = this;
+    const { ctx, camera, scene } = this;
+
+    // 이전 맵의 잔상이 남지 않게 지움
+    ctx.fillStyle = '#1b1b24';
+    ctx.fillRect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
 
     // 월드: 카메라 위치만큼 반대로 이동해서 그림
     ctx.save();
     ctx.translate(-Math.round(camera.x), -Math.round(camera.y));
-    this.map.render(ctx, camera);
-    for (const npc of this.npcs) npc.render(ctx);
+    scene.map.render(ctx, camera);
+    scene.renderExits(ctx);
+    for (const npc of scene.npcs) npc.render(ctx);
     this.player.render(ctx);
     if (this.nearbyNpc && !this.dialogue.isActive) {
       this.renderInteractHint(this.nearbyNpc);
@@ -137,6 +140,7 @@ export class Game {
     ctx.font = '16px sans-serif';
     ctx.fillText(`실행 시간: ${this.elapsedTime.toFixed(1)}초`, 16, 28);
     ctx.fillText(`FPS: ${fps}`, 16, 52);
+    ctx.fillText(`현재 위치: ${scene.name}`, 16, 76);
   }
 
   // NPC 머리 위에 안내 문구 표시
