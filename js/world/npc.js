@@ -7,16 +7,17 @@ export class NPC extends Interactable {
     super({ ...data, type: 'npc', label: data.name, prompt: '대화' }, tileSize);
     this.name = data.name;
     this.dialogueId = data.dialogueId; // 대사는 dialogues.js에 있음
-    // 플레이어 상태에 따라 대화를 바꾸는 규칙 (맵 데이터에서 지정, 위에서부터 먼저 맞는 것)
+    // 플레이어/퀘스트 상태에 따라 대화를 바꾸는 규칙 (맵 데이터에서 지정, 위에서부터 먼저 맞는 것)
     // 예) { when: { club: 'hanryuae' }, dialogueId: 'hanryuae_leader_member' }
+    // when을 생략한 규칙은 항상 맞음 (맨 아래에 기본 대화로 쓸 수 있음)
     this.dialogueRules = data.dialogueRules ?? [];
   }
 
-  // 플레이어 상태 -> 퀘스트 상태 순서로 알맞은 대화를 골라 시작
+  // 맞는 규칙이 있으면 그 대화, 없으면 기본 대화(퀘스트 상태에 따른 대화 변경 포함)를 시작
   interact({ dialogue, quests, playerData }) {
-    const rule = this.dialogueRules.find((r) => matchesCondition(r.when, playerData));
-    const dialogueId = rule ? rule.dialogueId : this.dialogueId;
+    const rule = this.dialogueRules.find((r) => matchesCondition(r.when, playerData, quests));
+    const dialogueId = rule ? rule.dialogueId : quests.getDialogueId(this.id, this.dialogueId);
 
-    dialogue.start(quests.getDialogueId(this.id, dialogueId));
+    dialogue.start(dialogueId);
   }
 }

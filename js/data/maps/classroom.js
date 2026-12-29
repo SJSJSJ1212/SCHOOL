@@ -22,7 +22,33 @@ export const classroom = {
     '....................',
   ],
   playerStart: { col: 2, row: 7 },
-  npcs: [],
+  npcs: [
+    // 담임 구익쌤: 교실 앞쪽. 중간고사 퀘스트 중에는 시험 이야기를 함
+    {
+      id: 'teacher_kim', col: 10, row: 2,
+      dialogueRules: [
+        { when: { quest: { id: 'midterm', state: 'active' } }, dialogueId: 'kim_midterm_reminder' },
+        { dialogueId: 'kim_classroom_chat' }, // when이 없으면 항상 맞음 = 기본 대화
+      ],
+    },
+    // 친구들: 중간고사 퀘스트 중에는 공부 제안을 하고, 그 외에는 평소 대화
+    {
+      id: 'friend_taehun', col: 5, row: 7, dialogueId: 'taehun_classroom_chat',
+      dialogueRules: [{ when: { quest: { id: 'midterm', state: 'active' } }, dialogueId: 'taehun_study_offer' }],
+    },
+    {
+      id: 'friend_chanhwan', col: 9, row: 7, dialogueId: 'chanhwan_classroom_chat',
+      dialogueRules: [{ when: { quest: { id: 'midterm', state: 'active' } }, dialogueId: 'chanhwan_study_offer' }],
+    },
+    {
+      id: 'friend_boseong', col: 13, row: 7, dialogueId: 'boseong_classroom_chat',
+      dialogueRules: [{ when: { quest: { id: 'midterm', state: 'active' } }, dialogueId: 'boseong_study_offer' }],
+    },
+    {
+      id: 'friend_seongju', col: 17, row: 7, dialogueId: 'seongju_classroom_chat',
+      dialogueRules: [{ when: { quest: { id: 'midterm', state: 'active' } }, dialogueId: 'seongju_study_offer' }],
+    },
+  ],
   exits: [
     { x: 0, y: 6, width: 1, height: 3, to: 'mapB', spawn: { col: 27, row: 9 } },
   ],
