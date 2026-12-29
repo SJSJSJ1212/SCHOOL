@@ -74,3 +74,44 @@ body {
   font-size: 1.8cqw;
   opacity: 0.7;
 }
+
+/* 현재 목표: 좌측 상단 (임시 디버그 글씨 아래) */
+.quest-objective {
+  position: absolute;
+  left: 2%;
+  top: 19%;
+  padding: 1cqw 1.8cqw;
+  background: rgba(16, 18, 40, 0.85);
+  border: 0.3cqw solid #fde68a;
+  border-radius: 0.8cqw;
+  color: #ffffff;
+  font-family: sans-serif;
+  font-size: 2.2cqw;
+  line-height: 1.5;
+}
+
+.quest-label {
+  color: #fde68a;
+  font-size: 1.8cqw;
+  font-weight: bold;
+}
+
+/* 퀘스트 완료 메시지: 위쪽 가운데 */
+.quest-toast {
+  position: absolute;
+  top: 5%;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 1.2cqw 4cqw;
+  background: rgba(250, 204, 21, 0.95);
+  border-radius: 1cqw;
+  color: #1b1b24;
+  font-family: sans-serif;
+  font-size: 2.2cqw;
+  text-align: center;
+}
+
+.quest-toast-title {
+  font-size: 3.2cqw;
+  font-weight: bold;
+}

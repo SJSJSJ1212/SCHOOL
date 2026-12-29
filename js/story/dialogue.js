@@ -2,9 +2,11 @@
 const MAX_CHOICES = 4;
 
 export class DialogueManager {
-  constructor(dialogues, dialogueBox) {
+  // events: 대화가 끝났을 때 알릴 이벤트 버스 (없어도 동작)
+  constructor(dialogues, dialogueBox, events = null) {
     this.dialogues = dialogues;
     this.box = dialogueBox;
+    this.events = events;
     this.dialogueId = null;
     this.lines = null; // 진행 중인 대사 배열 (없으면 null)
     this.index = 0;
@@ -92,10 +94,15 @@ export class DialogueManager {
   }
 
   end() {
+    const endedDialogueId = this.dialogueId;
+
     this.dialogueId = null;
     this.lines = null;
     this.index = 0;
     this.choices = [];
     this.box.hide();
+
+    // 대화가 끝났음을 알림 (퀘스트 등이 이 이벤트를 듣고 반응)
+    this.events?.emit('dialogueEnded', { dialogueId: endedDialogueId });
   }
 }

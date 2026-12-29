@@ -32,5 +32,7 @@ export const mapB = {
   ],
   exits: [
     { x: 0, y: 8, width: 1, height: 3, to: 'mapA', spawn: { col: 37, row: 14 } },
+    // 오른쪽 끝: 교실로 가는 출입구
+    { x: 29, y: 8, width: 1, height: 3, to: 'classroom', spawn: { col: 2, row: 7 } },
   ],
 };

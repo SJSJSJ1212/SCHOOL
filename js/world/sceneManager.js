@@ -1,7 +1,10 @@
 // 현재 맵과 맵 전환을 관리 (맵 만들기는 MapLoader가 담당)
 export class SceneManager {
-  constructor(mapLoader) {
+  // events: 맵에 들어갔을 때 알릴 이벤트 버스 (없어도 동작)
+  constructor(mapLoader, events = null) {
     this.loader = mapLoader;
+    this.events = events;
+    this.mapId = null;
     this.name = '';
     this.map = null;
     this.npcs = [];
@@ -14,6 +17,7 @@ export class SceneManager {
     const scene = this.loader.load(mapId);
     if (!scene) return false;
 
+    this.mapId = mapId;
     this.name = scene.name;
     this.map = scene.map;
     this.npcs = scene.npcs;
@@ -22,6 +26,9 @@ export class SceneManager {
     const start = spawn ?? scene.playerStart;
     player.x = start.col * this.map.tileSize;
     player.y = start.row * this.map.tileSize;
+
+    // 맵에 들어갔음을 알림 (퀘스트 등이 이 이벤트를 듣고 반응)
+    this.events?.emit('mapEntered', { mapId });
     return true;
   }
 

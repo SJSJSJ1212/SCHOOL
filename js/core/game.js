@@ -1,14 +1,18 @@
 // 게임 전체를 관리: Canvas 초기화, 게임 루프, 업데이트, 그리기
 import { InputManager } from './input.js';
+import { EventBus } from './events.js';
 import { Player } from '../world/player.js';
 import { Camera } from '../world/camera.js';
 import { MapLoader } from '../world/mapLoader.js';
 import { SceneManager } from '../world/sceneManager.js';
 import { DialogueManager } from '../story/dialogue.js';
+import { QuestManager } from '../story/quest.js';
 import { DialogueBox } from '../ui/dialogueBox.js';
+import { QuestHud } from '../ui/questHud.js';
 import { maps, startMapId } from '../data/maps.js';
 import { characters } from '../data/characters.js';
 import { dialogues } from '../data/dialogues.js';
+import { quests } from '../data/quests.js';
 
 const SCREEN_WIDTH = 640;
 const SCREEN_HEIGHT = 480;
@@ -30,14 +34,19 @@ export class Game {
     this.camera = new Camera(SCREEN_WIDTH, SCREEN_HEIGHT);
     this.player = new Player(0, 0); // 위치는 맵을 불러올 때 정해짐
 
+    // 이벤트 버스: 시스템끼리 이벤트로 소통 (퀘스트는 맵 로드보다 먼저 만들어야 함)
+    this.events = new EventBus();
+    this.quests = new QuestManager(quests, this.events);
+    new QuestHud(canvas.parentElement, this.events);
+
     // 시작 맵의 playerStart 위치에서 시작
-    this.scene = new SceneManager(new MapLoader(maps, characters));
+    this.scene = new SceneManager(new MapLoader(maps, characters), this.events);
     this.scene.load(startMapId, null, this.player);
     this.camera.follow(this.player, this.scene.map);
     this.nearbyNpc = null; // 지금 대화할 수 있는 NPC
 
     const dialogueBox = new DialogueBox(canvas.parentElement);
-    this.dialogue = new DialogueManager(dialogues, dialogueBox);
+    this.dialogue = new DialogueManager(dialogues, dialogueBox, this.events);
 
     this.lastTime = null;
     this.deltaTime = 0;
@@ -75,7 +84,7 @@ export class Game {
     this.input.endFrame();
   }
 
-  // 선택 결과 처리: 나중에 이벤트, 퀘스트, 엔딩 시스템을 여기에 연결
+  // 선택 결과 처리: 나중에 이벤트, 엔딩 시스템을 여기에 연결
   handleChoice(result) {
     console.log('선택 결과:', result);
   }
@@ -111,8 +120,10 @@ export class Game {
     return nearest;
   }
 
+  // 퀘스트 상태에 맞는 대화를 시작
   interact(npc) {
-    this.dialogue.start(npc.dialogueId);
+    const dialogueId = this.quests.getDialogueId(npc.id, npc.dialogueId);
+    this.dialogue.start(dialogueId);
   }
 
   // 화면을 그림
