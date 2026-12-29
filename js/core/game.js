@@ -1,4 +1,7 @@
 // 게임 전체를 관리: Canvas 초기화, 게임 루프, 업데이트, 그리기
+import { InputManager } from './input.js';
+import { Player } from '../world/player.js';
+
 const SCREEN_WIDTH = 640;
 const SCREEN_HEIGHT = 480;
 
@@ -11,6 +14,10 @@ export class Game {
     this.canvas.width = SCREEN_WIDTH;
     this.canvas.height = SCREEN_HEIGHT;
     this.ctx = canvas.getContext('2d');
+
+    this.input = new InputManager();
+    // 화면 중앙에서 시작 (32는 플레이어 크기)
+    this.player = new Player((SCREEN_WIDTH - 32) / 2, (SCREEN_HEIGHT - 32) / 2);
 
     this.lastTime = null;
     this.deltaTime = 0;
@@ -33,9 +40,13 @@ export class Game {
     requestAnimationFrame((nextTime) => this.loop(nextTime));
   }
 
-  // 게임 상태를 갱신 (앞으로 플레이어 등이 여기에 추가됨)
+  // 게임 상태를 갱신
   update(deltaTime) {
     this.elapsedTime += deltaTime;
+    this.player.update(deltaTime, this.input, {
+      width: SCREEN_WIDTH,
+      height: SCREEN_HEIGHT,
+    });
   }
 
   // 화면을 그림
@@ -44,6 +55,8 @@ export class Game {
 
     ctx.fillStyle = '#2d3047';
     ctx.fillRect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
+
+    this.player.render(ctx);
 
     const fps = this.deltaTime > 0 ? Math.round(1 / this.deltaTime) : 0;
 
