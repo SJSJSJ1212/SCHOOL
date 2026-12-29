@@ -9,18 +9,24 @@ import { PlayerInteractionManager } from '../world/interactionManager.js';
 import { DialogueManager } from '../story/dialogue.js';
 import { QuestManager } from '../story/quest.js';
 import { Inventory } from '../story/inventory.js';
+import { ProgressManager } from '../story/progress.js';
+import { CutsceneManager } from '../story/cutscene.js';
 import { DialogueBox } from '../ui/dialogueBox.js';
 import { QuestHud } from '../ui/questHud.js';
 import { maps, startMapId } from '../data/maps.js';
 import { characters } from '../data/characters.js';
 import { dialogues } from '../data/dialogues.js';
 import { quests } from '../data/quests.js';
+import { cutscenes } from '../data/cutscenes.js';
 
 const SCREEN_WIDTH = 640;
 const SCREEN_HEIGHT = 480;
 
 // 한 프레임의 최대 시간(초). 탭을 바꿨다 돌아왔을 때 값이 튀지 않게 함
 const MAX_DELTA_TIME = 0.05;
+
+// 컷신을 건너뛰는 키 (나중에 메뉴 키와 겹치면 여기서 변경)
+const CUTSCENE_SKIP_KEY = 'Escape';
 
 export class Game {
   constructor(canvas) {
@@ -37,6 +43,7 @@ export class Game {
     this.events = new EventBus();
     this.quests = new QuestManager(quests, this.events);
     this.inventory = new Inventory(this.events);
+    this.progress = new ProgressManager(this.events);
     new QuestHud(canvas.parentElement, this.events);
 
     // 시작 맵의 playerStart 위치에서 시작
@@ -47,19 +54,25 @@ export class Game {
     const dialogueBox = new DialogueBox(canvas.parentElement);
     this.dialogue = new DialogueManager(dialogues, dialogueBox, this.events);
 
-    // 오브젝트의 interact()에 전달되는 시스템 모음
-    this.interaction = new PlayerInteractionManager({
+    // 오브젝트의 interact()와 컷신 Action이 함께 쓰는 시스템 모음
+    this.systems = {
       player: this.player,
       scene: this.scene,
       dialogue: this.dialogue,
       quests: this.quests,
       inventory: this.inventory,
+      progress: this.progress,
       events: this.events,
-    });
+    };
+    this.interaction = new PlayerInteractionManager(this.systems);
+    this.cutscene = new CutsceneManager(this.systems, cutscenes);
 
     this.lastTime = null;
     this.deltaTime = 0;
     this.elapsedTime = 0; // 루프 동작 확인용
+
+    // 게임 시작 시 컷신 자동 재생 (필요 없으면 이 줄을 지우면 됨)
+    this.cutscene.play('intro_test');
   }
 
   start() {
@@ -82,11 +95,20 @@ export class Game {
   update(deltaTime) {
     this.elapsedTime += deltaTime;
 
-    // 대화 중에는 대화만 진행 (이동 불가)
-    if (this.dialogue.isActive) {
+    if (this.cutscene.isPlaying() && this.input.wasPressed(CUTSCENE_SKIP_KEY)) {
+      this.cutscene.skip();
+    }
+
+    // 대화가 진행 중이면 (일반 대화든 컷신 대화든) 대화를 먼저 처리
+    const dialogueWasActive = this.dialogue.isActive;
+    if (dialogueWasActive) {
       const result = this.dialogue.update(this.input);
       if (result) this.handleChoice(result);
-    } else {
+    }
+
+    if (this.cutscene.isPlaying()) {
+      this.updateCutscene(deltaTime);
+    } else if (!dialogueWasActive) {
       this.updateExploration(deltaTime);
     }
 
@@ -96,6 +118,16 @@ export class Game {
   // 선택 결과 처리: 나중에 이벤트, 엔딩 시스템을 여기에 연결
   handleChoice(result) {
     console.log('선택 결과:', result);
+  }
+
+  // 컷신 상태: 이동 입력과 일반 상호작용은 처리하지 않음
+  updateCutscene(deltaTime) {
+    this.interaction.clear();
+    this.cutscene.update(deltaTime);
+
+    // 컷신이 카메라 대상을 정했으면 그 대상을, 아니면 플레이어를 따라감
+    const target = this.cutscene.cameraTarget ?? this.player;
+    this.camera.follow(target, this.scene.map);
   }
 
   // 탐험 상태: 이동, 맵 전환, 상호작용, 카메라

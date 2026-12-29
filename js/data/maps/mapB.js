@@ -29,6 +29,8 @@ export const mapB = {
   playerStart: { col: 2, row: 9 },
   npcs: [
     { id: 'teacher_kim', col: 14, row: 8 },
+    // 시작 컷신이 끝났을 때 서 있는 위치 (맵을 다시 불러와도 같은 자리)
+    { id: 'friend_boseong', col: 12, row: 9 },
   ],
   exits: [
     { x: 0, y: 8, width: 1, height: 3, to: 'mapA', spawn: { col: 37, row: 14 } },

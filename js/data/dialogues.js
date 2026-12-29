@@ -7,6 +7,68 @@ export const dialogues = {
     { speaker: '민지', text: '한식, 양식, 일식 중에 골라 봐!' },
   ],
 
+  // 보성: 컷신 뒤에 말을 걸었을 때
+  boseong_chat: [
+    { speaker: '보성', text: '성주야, 학교는 좀 둘러봤어?' },
+    { speaker: '보성', text: '요리 동아리가 유명하대. 나중에 같이 가 보자!' },
+  ],
+
+  // 시작 컷신
+  cutscene_kim_welcome: [
+    { speaker: '김 선생님', text: '성주야, 학교에 온 걸 환영한다.' },
+  ],
+  cutscene_boseong_hello: [
+    { speaker: '보성', text: '안녕! 난 보성이야.' },
+  ],
+
+  // 동아리 소개 컷신: 동아리장 연설
+  speech_hanryuae: [
+    { speaker: '한류애 동아리장', text: "안녕하세요. 한식동아리 '한류애'입니다." },
+    { speaker: '한류애 동아리장', text: '전통을 배우는 것에서 끝나지 않습니다.' },
+    { speaker: '한류애 동아리장', text: '우리는 전통을 이해하고, 새로운 한식을 만들어 갑니다.' },
+    { speaker: '한류애 동아리장', text: '관심 있다면 언제든 찾아오세요.' },
+  ],
+  speech_escoffier: [
+    { speaker: '에스코피에 동아리장', text: '안녕하세요.' },
+    { speaker: '에스코피에 동아리장', text: "양식동아리 '에스코피에'입니다." },
+    { speaker: '에스코피에 동아리장', text: '창의적인 요리와 다양한 기술을 배우고 싶다면' },
+    { speaker: '에스코피에 동아리장', text: '우리와 함께 최고의 셰프를 목표로 합시다.' },
+  ],
+  speech_neulpum: [
+    { speaker: '늘픔 동아리장', text: '안녕하세요.' },
+    { speaker: '늘픔 동아리장', text: "일식동아리 '늘픔'입니다." },
+    { speaker: '늘픔 동아리장', text: '정교함과 기본기를 가장 중요하게 생각합니다.' },
+    { speaker: '늘픔 동아리장', text: '한 칼, 한 접시까지 최고의 완성도를 추구합니다.' },
+  ],
+  // 동아리 소개 컷신: 친구 반응
+  reaction_taehun: [
+    { speaker: '태훈', text: '제일 들어가기 쉬워보이노.' },
+  ],
+  reaction_boseong: [
+    { speaker: '보성', text: '가오는 양식이지 ㅋㅋ' },
+  ],
+  reaction_seongju: [
+    { speaker: '성주', text: '가면 스시 줄려나?' },
+  ],
+  // 동아리 소개 컷신: 마무리
+  club_intro_end: [
+    { speaker: '김 선생님', text: '이제 자유롭게 학교를 둘러보고 원하는 동아리를 선택하세요.' },
+  ],
+
+  // 컷신 뒤에 강당에서 말을 걸었을 때
+  taehun_chat: [
+    { speaker: '태훈', text: '아직 어디 들어갈지 모르겠노. 천천히 정해야겠다.' },
+  ],
+  hanryuae_chat: [
+    { speaker: '한류애 동아리장', text: '한식에 관심이 있다면 언제든 찾아오세요.' },
+  ],
+  escoffier_chat: [
+    { speaker: '에스코피에 동아리장', text: '최고의 셰프에 도전하고 싶다면 환영입니다.' },
+  ],
+  neulpum_chat: [
+    { speaker: '늘픔 동아리장', text: '기본기부터 차근차근 배울 사람을 기다립니다.' },
+  ],
+
   // 김 선생님: 처음 대화 (끝나면 quest_intro 시작)
   kim_intro: [
     { speaker: '김 선생님', text: '어서 오렴. 학교는 좀 둘러봤니?' },

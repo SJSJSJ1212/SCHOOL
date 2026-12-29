@@ -1,0 +1,21 @@
+// 컷신 데이터의 type 이름 -> Action 클래스
+// 새 Action(페이드, 사운드 등)은 클래스를 만들고 여기에 한 줄만 추가
+import { DialogueAction } from './dialogueAction.js';
+import { MovePlayerAction, MoveNPCAction } from './moveActions.js';
+import { WaitAction } from './waitAction.js';
+import { CameraFocusAction } from './cameraFocusAction.js';
+import { QuestStartAction, QuestCompleteAction } from './questActions.js';
+import { ProgressAction } from './progressAction.js';
+import { SceneTransitionAction } from './sceneTransitionAction.js';
+
+export const actionTypes = {
+  dialogue: DialogueAction,
+  movePlayer: MovePlayerAction,
+  moveNpc: MoveNPCAction,
+  wait: WaitAction,
+  cameraFocus: CameraFocusAction,
+  questStart: QuestStartAction,
+  questComplete: QuestCompleteAction,
+  progress: ProgressAction,
+  sceneTransition: SceneTransitionAction,
+};

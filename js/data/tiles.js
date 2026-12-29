@@ -4,4 +4,5 @@
 export const tileTypes = {
   '.': { name: '바닥', solid: false, colors: ['#3d4166', '#2d3047'] },
   '#': { name: '벽', solid: true, colors: ['#c98b5b'] },
+  '=': { name: '무대', solid: false, colors: ['#7a5c3e', '#6e5238'] },
 };

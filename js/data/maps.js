@@ -2,6 +2,7 @@
 import { mapA } from './maps/mapA.js';
 import { mapB } from './maps/mapB.js';
 import { classroom } from './maps/classroom.js';
+import { auditorium } from './maps/auditorium.js';
 
 export const startMapId = 'mapA'; // 게임을 시작하는 맵
 
@@ -9,4 +10,5 @@ export const maps = {
   mapA,
   mapB,
   classroom,
+  auditorium,
 };

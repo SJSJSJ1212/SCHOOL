@@ -1,0 +1,118 @@
+// 컷신 관리: Action 목록을 순서대로 실행 (Action의 종류는 알 필요 없음)
+// 이벤트: cutsceneStarted / cutsceneEnded (payload: { cutsceneId })
+import { actionTypes } from './actions/actionTypes.js';
+
+export class CutsceneManager {
+  // systems: Action이 사용할 시스템 모음, cutscenes: 컷신 id -> 데이터 배열
+  constructor(systems, cutscenes) {
+    this.cutscenes = cutscenes;
+    this.context = { ...systems, cutscene: this };
+
+    this.id = null;
+    this.actions = [];
+    this.index = 0;
+    this.current = null; // 지금 실행 중인 Action
+    this.cameraTarget = null; // 컷신 중 카메라가 따라갈 대상 (null이면 플레이어)
+
+    // 시작할 때 모든 컷신 데이터를 검사해서 작성 실수를 바로 알려 줌
+    for (const [id, steps] of Object.entries(cutscenes)) {
+      this.validate(id, steps);
+    }
+  }
+
+  isPlaying() {
+    return this.current !== null;
+  }
+
+  // 컷신 id 또는 데이터 배열을 받아 재생
+  play(cutscene) {
+    const id = typeof cutscene === 'string' ? cutscene : null;
+    const steps = id ? this.cutscenes[id] : cutscene;
+    if (!steps) {
+      console.warn(`컷신을 찾을 수 없습니다: ${cutscene}`);
+      return false;
+    }
+    if (this.isPlaying()) this.stop();
+
+    this.validate(id ?? '직접 전달', steps);
+    this.actions = steps.map(
+      ({ type, ...params }) => new actionTypes[type](params, this.context)
+    );
+    if (this.actions.length === 0) return false;
+
+    this.id = id;
+    this.index = 0;
+    this.current = this.actions[0];
+    this.context.events?.emit('cutsceneStarted', { cutsceneId: id });
+
+    this.current.start();
+    this.settle();
+    return true;
+  }
+
+  update(deltaTime) {
+    if (!this.isPlaying()) return;
+
+    this.current.update(deltaTime);
+    this.settle();
+  }
+
+  // 컷신을 건너뜀: 남은 Action의 최종 결과를 모두 적용하고 끝냄
+  skip() {
+    if (!this.isPlaying()) return;
+
+    this.current.skip();
+    for (let i = this.index + 1; i < this.actions.length; i++) {
+      this.actions[i].start();
+      this.actions[i].skip();
+    }
+    this.finish();
+  }
+
+  // 컷신을 중단: 남은 Action의 결과는 적용하지 않음
+  stop() {
+    if (!this.isPlaying()) return;
+
+    this.current.stop();
+    this.finish();
+  }
+
+  // 끝난 Action은 넘기고 다음 Action을 시작
+  // (바로 끝나는 Action은 같은 프레임에 연속으로 처리됨)
+  settle() {
+    while (this.current && this.current.isFinished()) {
+      this.index += 1;
+      const next = this.actions[this.index];
+      if (!next) {
+        this.finish();
+        return;
+      }
+      this.current = next;
+      next.start();
+    }
+  }
+
+  // 정리하고 원래 상태로 복구 (카메라는 플레이어를 다시 따라감)
+  finish() {
+    const id = this.id;
+
+    this.id = null;
+    this.actions = [];
+    this.index = 0;
+    this.current = null;
+    this.cameraTarget = null;
+
+    this.context.events?.emit('cutsceneEnded', { cutsceneId: id });
+  }
+
+  validate(id, steps) {
+    if (!Array.isArray(steps)) {
+      throw new Error(`[컷신 ${id}] 데이터는 배열이어야 합니다.`);
+    }
+    steps.forEach((step, index) => {
+      if (!actionTypes[step.type]) {
+        throw new Error(`[컷신 ${id}] ${index + 1}번째 항목의 알 수 없는 type: ${step.type}`);
+      }
+    });
+  }
+}
