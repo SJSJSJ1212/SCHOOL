@@ -1,4 +1,6 @@
 // 플레이어: 입력에 따라 이동하고 자신을 그림
+import { moveWithCollision } from './collision.js';
+
 export class Player {
   constructor(x, y) {
     this.x = x;
@@ -8,13 +10,13 @@ export class Player {
     this.speed = 180; // 초당 픽셀
   }
 
-  // bounds: 이동 가능한 영역의 크기 { width, height }
-  update(deltaTime, input, bounds) {
-    this.move(deltaTime, input);
-    this.clampToBounds(bounds);
+  // map: 충돌 확인과 이동 범위 제한에 사용
+  update(deltaTime, input, map) {
+    this.move(deltaTime, input, map);
+    this.clampToBounds(map);
   }
 
-  move(deltaTime, input) {
+  move(deltaTime, input, map) {
     let directionX = 0;
     let directionY = 0;
 
@@ -28,8 +30,12 @@ export class Player {
 
     // 정규화: 대각선도 같은 속도로 이동
     const distance = this.speed * deltaTime;
-    this.x += (directionX / length) * distance;
-    this.y += (directionY / length) * distance;
+    moveWithCollision(
+      this,
+      (directionX / length) * distance,
+      (directionY / length) * distance,
+      map
+    );
   }
 
   // 영역 밖으로 나가지 않게 제한
