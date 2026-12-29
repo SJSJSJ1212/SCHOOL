@@ -67,12 +67,18 @@ export class Game {
 
     // 대화 중에는 대화만 진행 (이동 불가)
     if (this.dialogue.isActive) {
-      this.dialogue.update(this.input);
+      const result = this.dialogue.update(this.input);
+      if (result) this.handleChoice(result);
     } else {
       this.updateExploration(deltaTime);
     }
 
     this.input.endFrame();
+  }
+
+  // 선택 결과 처리: 나중에 이벤트, 퀘스트, 엔딩 시스템을 여기에 연결
+  handleChoice(result) {
+    console.log('선택 결과:', result);
   }
 
   // 탐험 상태: 이동, 카메라, NPC 상호작용

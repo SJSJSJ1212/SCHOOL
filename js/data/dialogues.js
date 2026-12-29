@@ -1,5 +1,5 @@
 // 대화 데이터: dialogueId별 대사 배열
-// 나중에 선택지는 대사 객체에 choices 항목을 추가해 확장
+// choices: 최대 4개. text(표시), value(결과 값), next(다음 dialogueId, 생략 가능)
 export const dialogues = {
   minji_intro: [
     { speaker: '민지', text: '안녕! 너 새로 온 학생이지?' },
@@ -9,5 +9,23 @@ export const dialogues = {
   kim_intro: [
     { speaker: '김 선생님', text: '어서 오렴. 학교는 좀 둘러봤니?' },
     { speaker: '김 선생님', text: '동아리는 천천히 구경하고 정해도 된단다.' },
+    {
+      speaker: '김 선생님',
+      text: '어느 동아리에 관심이 있니?',
+      choices: [
+        { text: '한식', value: 'korean', next: 'club_korean' },
+        { text: '양식', value: 'western', next: 'club_western' },
+        { text: '일식', value: 'japanese', next: 'club_japanese' },
+      ],
+    },
+  ],
+  club_korean: [
+    { speaker: '김 선생님', text: '한식이구나. 따뜻한 국물 냄새가 나는 곳이지.' },
+  ],
+  club_western: [
+    { speaker: '김 선생님', text: '양식이구나. 파스타 연습이 한창이란다.' },
+  ],
+  club_japanese: [
+    { speaker: '김 선생님', text: '일식이구나. 차분하게 집중하는 동아리야.' },
   ],
 };

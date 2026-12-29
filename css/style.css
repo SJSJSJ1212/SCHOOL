@@ -49,6 +49,24 @@ body {
   margin-bottom: 0.5cqw;
 }
 
+.dialogue-choices {
+  list-style: none;
+}
+
+.dialogue-choices li::before {
+  content: '';
+  display: inline-block;
+  width: 3cqw; /* 화살표 자리를 비워 글자가 흔들리지 않게 */
+}
+
+.dialogue-choices li.selected {
+  color: #fde68a;
+}
+
+.dialogue-choices li.selected::before {
+  content: '▶';
+}
+
 .dialogue-hint {
   position: absolute;
   right: 2cqw;
