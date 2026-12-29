@@ -1,8 +1,30 @@
 // 대화 데이터: dialogueId별 대사 배열
-// choices: 최대 4개. text(표시), value(결과 값), next(다음 dialogueId, 생략 가능)
+// choices: 최대 4개. text(표시), value(결과 값), next(다음 dialogueId, 생략 가능),
+//          cutscene(고르면 재생할 컷신 id, 생략 가능)
 // 대사(speaker, text, 선택지)에서 {변수}를 쓸 수 있음 (story/textFormat.js 참고)
 //   {playerName}           플레이어 이름
 //   {playerName:vocative}  이름 + 야/아 (받침에 따라 자동)  예) 철수야 / 민준아
+
+// 동아리장의 소개 연설: 무대 컷신과 동아리실 대화에서 함께 사용
+const speechHanryuae = [
+  { speaker: '한류애 동아리장', text: "안녕하세요. 한식동아리 '한류애'입니다." },
+  { speaker: '한류애 동아리장', text: '전통을 배우는 것에서 끝나지 않습니다.' },
+  { speaker: '한류애 동아리장', text: '우리는 전통을 이해하고, 새로운 한식을 만들어 갑니다.' },
+  { speaker: '한류애 동아리장', text: '관심 있다면 언제든 찾아오세요.' },
+];
+const speechEscoffier = [
+  { speaker: '에스코피에 동아리장', text: '안녕하세요.' },
+  { speaker: '에스코피에 동아리장', text: "양식동아리 '에스코피에'입니다." },
+  { speaker: '에스코피에 동아리장', text: '창의적인 요리와 다양한 기술을 배우고 싶다면' },
+  { speaker: '에스코피에 동아리장', text: '우리와 함께 최고의 셰프를 목표로 합시다.' },
+];
+const speechNeulpum = [
+  { speaker: '늘픔 동아리장', text: '안녕하세요.' },
+  { speaker: '늘픔 동아리장', text: "일식동아리 '늘픔'입니다." },
+  { speaker: '늘픔 동아리장', text: '정교함과 기본기를 가장 중요하게 생각합니다.' },
+  { speaker: '늘픔 동아리장', text: '한 칼, 한 접시까지 최고의 완성도를 추구합니다.' },
+];
+
 export const dialogues = {
   minji_intro: [
     { speaker: '희정', text: '안녕! 너 새로 온 학생이지?' },
@@ -25,24 +47,9 @@ export const dialogues = {
   ],
 
   // 동아리 소개 컷신: 동아리장 연설
-  speech_hanryuae: [
-    { speaker: '한류애 동아리장', text: "안녕하세요. 한식동아리 '한류애'입니다." },
-    { speaker: '한류애 동아리장', text: '전통을 배우는 것에서 끝나지 않습니다.' },
-    { speaker: '한류애 동아리장', text: '우리는 전통을 이해하고, 새로운 한식을 만들어 갑니다.' },
-    { speaker: '한류애 동아리장', text: '관심 있다면 언제든 찾아오세요.' },
-  ],
-  speech_escoffier: [
-    { speaker: '에스코피에 동아리장', text: '안녕하세요.' },
-    { speaker: '에스코피에 동아리장', text: "양식동아리 '에스코피에'입니다." },
-    { speaker: '에스코피에 동아리장', text: '창의적인 요리와 다양한 기술을 배우고 싶다면' },
-    { speaker: '에스코피에 동아리장', text: '우리와 함께 최고의 셰프를 목표로 합시다.' },
-  ],
-  speech_neulpum: [
-    { speaker: '늘픔 동아리장', text: '안녕하세요.' },
-    { speaker: '늘픔 동아리장', text: "일식동아리 '늘픔'입니다." },
-    { speaker: '늘픔 동아리장', text: '정교함과 기본기를 가장 중요하게 생각합니다.' },
-    { speaker: '늘픔 동아리장', text: '한 칼, 한 접시까지 최고의 완성도를 추구합니다.' },
-  ],
+  speech_hanryuae: speechHanryuae,
+  speech_escoffier: speechEscoffier,
+  speech_neulpum: speechNeulpum,
   // 동아리 소개 컷신: 친구 반응
   reaction_chanhwan: [
     { speaker: '찬환', text: '제일 들어가기 쉬워보이노.' },
@@ -56,6 +63,135 @@ export const dialogues = {
   // 동아리 소개 컷신: 마무리
   club_intro_end: [
     { speaker: '구익쌤', text: '이제 자유롭게 학교를 둘러보고 원하는 동아리를 선택하세요.' },
+  ],
+
+  // ===== 동아리 가입: 동아리장 (동아리실에서 말을 걸었을 때) =====
+  // 기본: 소개 연설 + 지원 의사 확인. '지원한다'를 고르면 면접 컷신이 시작됨
+  hanryuae_room_talk: [
+    ...speechHanryuae,
+    {
+      speaker: '한류애 동아리장',
+      text: '우리 동아리에 지원하시겠습니까?',
+      choices: [
+        { text: '지원한다.', value: 'apply', cutscene: 'interview_hanryuae' },
+        { text: '나중에 다시 온다.', value: 'later' },
+      ],
+    },
+  ],
+  escoffier_room_talk: [
+    ...speechEscoffier,
+    {
+      speaker: '에스코피에 동아리장',
+      text: '우리 동아리에 지원하시겠습니까?',
+      choices: [
+        { text: '지원한다.', value: 'apply', cutscene: 'interview_escoffier' },
+        { text: '나중에 다시 온다.', value: 'later' },
+      ],
+    },
+  ],
+  neulpum_room_talk: [
+    ...speechNeulpum,
+    {
+      speaker: '늘픔 동아리장',
+      text: '우리 동아리에 지원하시겠습니까?',
+      choices: [
+        { text: '지원한다.', value: 'apply', cutscene: 'interview_neulpum' },
+        { text: '나중에 다시 온다.', value: 'later' },
+      ],
+    },
+  ],
+  // 이 동아리에 가입한 뒤 (임시 대사)
+  hanryuae_leader_member: [
+    { speaker: '한류애 동아리장', text: '우리 동아리의 부원이 된 걸 다시 한번 환영합니다.' },
+  ],
+  escoffier_leader_member: [
+    { speaker: '에스코피에 동아리장', text: '우리 동아리의 부원이 된 걸 다시 한번 환영합니다.' },
+  ],
+  neulpum_leader_member: [
+    { speaker: '늘픔 동아리장', text: '우리 동아리의 부원이 된 걸 다시 한번 환영합니다.' },
+  ],
+  // 지원할 수 없을 때: 다른 동아리에 가입했거나, 이 동아리에서 불합격한 뒤 (임시 대사)
+  hanryuae_leader_closed: [
+    { speaker: '한류애 동아리장', text: '지금은 신입 부원을 받지 않습니다.' },
+  ],
+  escoffier_leader_closed: [
+    { speaker: '에스코피에 동아리장', text: '지금은 신입 부원을 받지 않습니다.' },
+  ],
+  neulpum_leader_closed: [
+    { speaker: '늘픔 동아리장', text: '지금은 신입 부원을 받지 않습니다.' },
+  ],
+
+  // ===== 동아리 가입: 면접 (질문 하나, 정답은 마지막 선택지) =====
+  // 선택지의 cutscene: 정답이면 합격 컷신, 오답이면 불합격 컷신
+  interview_question_hanryuae: [
+    { speaker: '한류애 동아리장', text: '그럼 면접을 시작하겠습니다.' },
+    {
+      speaker: '한류애 동아리장',
+      text: '만들 줄 아는 음식은?',
+      choices: [
+        { text: '라면', value: 'ramen', cutscene: 'interview_fail_hanryuae' },
+        { text: '햇반', value: 'hatbahn', cutscene: 'interview_fail_hanryuae' },
+        { text: '간장계란밥', value: 'soy_egg_rice', cutscene: 'interview_fail_hanryuae' },
+        { text: '김치찌개', value: 'kimchi_stew', cutscene: 'interview_pass_hanryuae' },
+      ],
+    },
+  ],
+  interview_question_escoffier: [
+    { speaker: '에스코피에 동아리장', text: '그럼 면접을 시작하겠습니다.' },
+    {
+      speaker: '에스코피에 동아리장',
+      text: '만들 줄 아는 음식은?',
+      choices: [
+        { text: '라면', value: 'ramen', cutscene: 'interview_fail_escoffier' },
+        { text: '햇반', value: 'hatbahn', cutscene: 'interview_fail_escoffier' },
+        { text: '간장계란밥', value: 'soy_egg_rice', cutscene: 'interview_fail_escoffier' },
+        { text: '알리오 올리오', value: 'aglio_olio', cutscene: 'interview_pass_escoffier' },
+      ],
+    },
+  ],
+  interview_question_neulpum: [
+    { speaker: '늘픔 동아리장', text: '그럼 면접을 시작하겠습니다.' },
+    {
+      speaker: '늘픔 동아리장',
+      text: '만들 줄 아는 음식은?',
+      choices: [
+        { text: '라면', value: 'ramen', cutscene: 'interview_fail_neulpum' },
+        { text: '햇반', value: 'hatbahn', cutscene: 'interview_fail_neulpum' },
+        { text: '간장계란밥', value: 'soy_egg_rice', cutscene: 'interview_fail_neulpum' },
+        { text: '스시', value: 'sushi', cutscene: 'interview_pass_neulpum' },
+      ],
+    },
+  ],
+
+  // ===== 동아리 가입: 합격 (동아리장 -> 메인 캐릭터 환영, 임시 대사) =====
+  interview_passed_hanryuae: [
+    { speaker: '한류애 동아리장', text: '합격입니다.' },
+  ],
+  interview_welcome_hanryuae: [
+    { speaker: '찬환', text: '앞으로 잘 부탁해.' },
+  ],
+  interview_passed_escoffier: [
+    { speaker: '에스코피에 동아리장', text: '합격입니다.' },
+  ],
+  interview_welcome_escoffier: [
+    { speaker: '보성', text: '앞으로 잘 부탁해.' },
+  ],
+  interview_passed_neulpum: [
+    { speaker: '늘픔 동아리장', text: '합격입니다.' },
+  ],
+  interview_welcome_neulpum: [
+    { speaker: '성주', text: '앞으로 잘 부탁해.' },
+  ],
+
+  // ===== 동아리 가입: 불합격 =====
+  interview_failed_hanryuae: [
+    { speaker: '한류애 동아리장', text: '아쉽지만 이번에는 불합격입니다.' },
+  ],
+  interview_failed_escoffier: [
+    { speaker: '에스코피에 동아리장', text: '아쉽지만 이번에는 불합격입니다.' },
+  ],
+  interview_failed_neulpum: [
+    { speaker: '늘픔 동아리장', text: '아쉽지만 이번에는 불합격입니다.' },
   ],
 
   // 동아리실 메인 캐릭터 (TODO: 실제 대사로 교체)

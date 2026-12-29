@@ -59,9 +59,45 @@ const clubIntro = [
   { type: 'questStart', questId: 'choose_club' },
 ];
 
+// 동아리 면접 컷신 세트 (면접 / 합격 / 불합격). 동아리마다 구조가 같아서 한 번에 만듦
+//   club: 동아리 id, interviewMap: 면접실 맵 id, clubMap: 동아리실 맵 id
+//   mainId: 동아리의 메인 캐릭터 id (합격하면 다가와서 환영)
+function clubInterview({ club, interviewMap, clubMap, mainId }) {
+  return {
+    // 동아리실에서 '지원한다'를 고르면 재생: 면접실로 이동해 질문을 받음
+    // 질문의 선택지가 합격/불합격 컷신을 이어서 재생함 (dialogues.js의 cutscene 항목)
+    [`interview_${club}`]: [
+      { type: 'sceneTransition', mapId: interviewMap },
+      { type: 'movePlayer', to: { col: 9, row: 7 }, speed: 120 },
+      { type: 'wait', duration: 0.5 },
+      { type: 'dialogue', dialogueId: `interview_question_${club}` },
+    ],
+    // 합격: 동아리장의 말 -> 메인 캐릭터가 다가옴 -> 가입(저장) -> 퀘스트 완료 -> 동아리실로 복귀
+    [`interview_pass_${club}`]: [
+      { type: 'dialogue', dialogueId: `interview_passed_${club}` },
+      { type: 'moveNpc', npcId: mainId, to: { col: 10, row: 7 }, speed: 100 },
+      { type: 'dialogue', dialogueId: `interview_welcome_${club}` },
+      { type: 'joinClub', clubId: club },
+      { type: 'questComplete', questId: 'choose_club' },
+      { type: 'sceneTransition', mapId: clubMap },
+    ],
+    // 불합격: 동아리장의 말 -> 불합격 기록(저장) -> 동아리실로 복귀
+    [`interview_fail_${club}`]: [
+      { type: 'dialogue', dialogueId: `interview_failed_${club}` },
+      { type: 'rejectClub', clubId: club },
+      { type: 'sceneTransition', mapId: clubMap },
+    ],
+  };
+}
+
 export const cutscenes = {
   // 게임 시작 시 재생되는 컷신: 시작 컷신 + 동아리 소개 연설
   intro_test: [...prologue, ...clubIntro],
   // 동아리 소개 연설만 따로 재생할 때 사용
   club_intro: clubIntro,
+
+  // 동아리 가입 면접 (한식 / 양식 / 일식)
+  ...clubInterview({ club: 'hanryuae', interviewMap: 'interview_room_hanryuae', clubMap: 'club_hanryuae', mainId: 'friend_chanhwan' }),
+  ...clubInterview({ club: 'escoffier', interviewMap: 'interview_room_escoffier', clubMap: 'club_escoffier', mainId: 'friend_boseong' }),
+  ...clubInterview({ club: 'neulpum', interviewMap: 'interview_room_neulpum', clubMap: 'club_neulpum', mainId: 'friend_seongju' }),
 };

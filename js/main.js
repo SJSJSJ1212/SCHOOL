@@ -15,7 +15,7 @@ async function main() {
     saveManager.savePlayer(playerData);
   }
 
-  new Game(canvas, playerData).start();
+  new Game(canvas, playerData, saveManager).start();
 }
 
 main();

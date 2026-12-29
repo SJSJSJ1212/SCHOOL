@@ -7,6 +7,7 @@ import { CameraFocusAction } from './cameraFocusAction.js';
 import { QuestStartAction, QuestCompleteAction } from './questActions.js';
 import { ProgressAction } from './progressAction.js';
 import { SceneTransitionAction } from './sceneTransitionAction.js';
+import { JoinClubAction, RejectClubAction } from './clubActions.js';
 
 export const actionTypes = {
   dialogue: DialogueAction,
@@ -18,4 +19,6 @@ export const actionTypes = {
   questComplete: QuestCompleteAction,
   progress: ProgressAction,
   sceneTransition: SceneTransitionAction,
+  joinClub: JoinClubAction,
+  rejectClub: RejectClubAction,
 };

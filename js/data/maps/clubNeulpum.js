@@ -23,8 +23,15 @@ export const clubNeulpum = {
   ],
   playerStart: { col: 3, row: 7 },
   npcs: [
-    // 동아리장: 동아리 소개 대화
-    { id: 'club_neulpum_leader', col: 9, row: 4, dialogueId: 'speech_neulpum' },
+    // 동아리장: 소개 후 가입 의사를 묻는 대화 (플레이어 상태에 따라 대화가 바뀜, 위에서부터 먼저 맞는 것)
+    {
+      id: 'club_neulpum_leader', col: 9, row: 4, dialogueId: 'neulpum_room_talk',
+      dialogueRules: [
+        { when: { club: 'neulpum' }, dialogueId: 'neulpum_leader_member' },
+        { when: { hasClub: true }, dialogueId: 'neulpum_leader_closed' },
+        { when: { rejectedBy: 'neulpum' }, dialogueId: 'neulpum_leader_closed' },
+      ],
+    },
     // 메인 캐릭터: 임시 대사(TODO), 실제 대사는 dialogues.js에서 작성
     { id: 'friend_seongju', col: 15, row: 8, dialogueId: 'seongju_club_intro' },
   ],

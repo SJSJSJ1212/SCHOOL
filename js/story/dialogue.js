@@ -83,8 +83,8 @@ export class DialogueManager {
 
   confirmChoice() {
     const choice = this.choices[this.selectedIndex];
-    // 결과: 어느 대화에서 무엇을 골랐는지
-    const result = { dialogueId: this.dialogueId, value: choice.value };
+    // 결과: 어느 대화에서 무엇을 골랐는지 (choice: 선택지 원본 데이터)
+    const result = { dialogueId: this.dialogueId, value: choice.value, choice };
 
     if (choice.next) {
       this.end();

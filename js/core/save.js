@@ -1,5 +1,6 @@
 // 저장/불러오기: 브라우저 localStorage에 저장 (같은 브라우저에서 유지됨)
-// 저장 데이터 예: { playerName: '철수' }
+// 저장 데이터 예: { playerName: '철수', club: 'hanryuae', rejectedClubs: [] }
+// 예전 저장(이름만 있음)도 그대로 불러올 수 있음
 import { PlayerData } from './playerData.js';
 
 const SAVE_KEY = 'school-game-save';
@@ -11,11 +12,21 @@ export class SaveManager {
     if (typeof saved?.playerName !== 'string' || saved.playerName.trim() === '') {
       return null;
     }
-    return new PlayerData(saved.playerName);
+
+    const playerData = new PlayerData(saved.playerName);
+    if (typeof saved.club === 'string') playerData.club = saved.club;
+    if (Array.isArray(saved.rejectedClubs)) {
+      playerData.rejectedClubs = saved.rejectedClubs.filter((id) => typeof id === 'string');
+    }
+    return playerData;
   }
 
   savePlayer(playerData) {
-    this.write({ playerName: playerData.name });
+    this.write({
+      playerName: playerData.name,
+      club: playerData.club,
+      rejectedClubs: playerData.rejectedClubs,
+    });
   }
 
   // 저장 삭제 (새 게임으로 시작하고 싶을 때)

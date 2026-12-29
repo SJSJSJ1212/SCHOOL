@@ -6,6 +6,9 @@ import { auditorium } from './maps/auditorium.js';
 import { clubHanryuae } from './maps/clubHanryuae.js';
 import { clubEscoffier } from './maps/clubEscoffier.js';
 import { clubNeulpum } from './maps/clubNeulpum.js';
+import { interviewHanryuae } from './maps/interviewHanryuae.js';
+import { interviewEscoffier } from './maps/interviewEscoffier.js';
+import { interviewNeulpum } from './maps/interviewNeulpum.js';
 
 export const startMapId = 'mapA'; // 게임을 시작하는 맵
 
@@ -17,4 +20,7 @@ export const maps = {
   club_hanryuae: clubHanryuae,
   club_escoffier: clubEscoffier,
   club_neulpum: clubNeulpum,
+  interview_room_hanryuae: interviewHanryuae,
+  interview_room_escoffier: interviewEscoffier,
+  interview_room_neulpum: interviewNeulpum,
 };

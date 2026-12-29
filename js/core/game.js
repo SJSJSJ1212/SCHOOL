@@ -28,11 +28,16 @@ const MAX_DELTA_TIME = 0.05;
 // 컷신을 건너뛰는 키 (나중에 메뉴 키와 겹치면 여기서 변경)
 const CUTSCENE_SKIP_KEY = 'Escape';
 
+// 이미 동아리에 가입한 저장으로 시작할 때 이어서 시작하는 맵 (위치 저장이 생기기 전까지의 임시 처리)
+const RESUME_MAP_ID = 'auditorium';
+
 export class Game {
-  // playerData: 플레이어 이름 등 (게임 전체에서 공통으로 사용)
-  constructor(canvas, playerData) {
+  // playerData: 플레이어 이름, 동아리 등 (게임 전체에서 공통으로 사용)
+  // saveManager: playerData가 바뀌었을 때 저장하는 데 사용
+  constructor(canvas, playerData, saveManager) {
     this.canvas = canvas;
     this.playerData = playerData;
+    this.saveManager = saveManager;
     this.canvas.width = SCREEN_WIDTH;
     this.canvas.height = SCREEN_HEIGHT;
     this.ctx = canvas.getContext('2d');
@@ -48,9 +53,10 @@ export class Game {
     this.progress = new ProgressManager(this.events);
     new QuestHud(canvas.parentElement, this.events);
 
-    // 시작 맵의 playerStart 위치에서 시작
+    // 시작 맵의 playerStart 위치에서 시작 (이미 동아리에 가입했다면 시작 컷신은 건너뛰고 강당에서 시작)
+    const hasJoinedClub = this.playerData.club !== null;
     this.scene = new SceneManager(new MapLoader(maps, characters), this.events);
-    this.scene.load(startMapId, null, this.player);
+    this.scene.load(hasJoinedClub ? RESUME_MAP_ID : startMapId, null, this.player);
     this.camera.follow(this.player, this.scene.map);
 
     const dialogueBox = new DialogueBox(canvas.parentElement);
@@ -68,6 +74,7 @@ export class Game {
       inventory: this.inventory,
       progress: this.progress,
       playerData: this.playerData,
+      saveManager: this.saveManager,
       events: this.events,
     };
     this.interaction = new PlayerInteractionManager(this.systems);
@@ -77,8 +84,8 @@ export class Game {
     this.deltaTime = 0;
     this.elapsedTime = 0; // 루프 동작 확인용
 
-    // 테스트: 게임 시작 후 바로 컷신 실행 (필요 없으면 이 줄을 지우면 됨)
-    this.cutscene.play('intro_test');
+    // 게임 시작 후 바로 컷신 실행 (필요 없으면 이 줄을 지우면 됨)
+    if (!hasJoinedClub) this.cutscene.play('intro_test');
   }
 
   start() {
@@ -121,9 +128,10 @@ export class Game {
     this.input.endFrame();
   }
 
-  // 선택 결과 처리: 나중에 이벤트, 엔딩 시스템을 여기에 연결
+  // 선택 결과 처리: 선택지에 cutscene이 지정되어 있으면 그 컷신을 재생
   handleChoice(result) {
     console.log('선택 결과:', result);
+    if (result.choice.cutscene) this.cutscene.play(result.choice.cutscene);
   }
 
   // 컷신 상태: 이동 입력과 일반 상호작용은 처리하지 않음
