@@ -39,10 +39,8 @@ export const mapA = {
   ],
   // 플레이어 시작 위치(타일 칸). 출입구로 들어올 때 spawn이 없으면 여기에서 시작
   playerStart: { col: 19.5, row: 14.5 },
-  // NPC 배치: id는 data/characters.js의 캐릭터 id
-  npcs: [
-    { id: 'friend_minji', col: 17, row: 14 },
-  ],
+  // NPC 배치: id는 data/characters.js의 캐릭터 id (희정은 이후 스토리에서 사용 예정이라 배치하지 않음)
+  npcs: [],
   // 상호작용 오브젝트: type은 world/objects/objectTypes.js의 이름
   objects: [
     { type: 'sign', id: 'sign_notice', col: 22, row: 14, dialogueId: 'sign_notice' },

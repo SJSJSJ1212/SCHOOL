@@ -44,8 +44,8 @@ export const dialogues = {
     { speaker: '늘픔 동아리장', text: '한 칼, 한 접시까지 최고의 완성도를 추구합니다.' },
   ],
   // 동아리 소개 컷신: 친구 반응
-  reaction_taehun: [
-    { speaker: '태훈', text: '제일 들어가기 쉬워보이노.' },
+  reaction_chanhwan: [
+    { speaker: '찬환', text: '제일 들어가기 쉬워보이노.' },
   ],
   reaction_boseong: [
     { speaker: '보성', text: '가오는 양식이지 ㅋㅋ' },
@@ -59,8 +59,8 @@ export const dialogues = {
   ],
 
   // 동아리실 메인 캐릭터 (TODO: 실제 대사로 교체)
-  taehun_club_intro: [
-    { speaker: '태훈', text: 'TODO' },
+  chanhwan_club_intro: [
+    { speaker: '찬환', text: 'TODO' },
   ],
   boseong_club_intro: [
     { speaker: '보성', text: 'TODO' },
@@ -70,8 +70,12 @@ export const dialogues = {
   ],
 
   // 컷신 뒤에 강당에서 말을 걸었을 때
+  chanhwan_chat: [
+    { speaker: '찬환', text: '아직 어디 들어갈지 모르겠노. 천천히 정해야겠다.' },
+  ],
+  // 태훈 (탈락 루트): TODO 실제 대사는 스토리 작성 때 교체
   taehun_chat: [
-    { speaker: '태훈', text: '아직 어디 들어갈지 모르겠노. 천천히 정해야겠다.' },
+    { speaker: '태훈', text: 'TODO' },
   ],
   hanryuae_chat: [
     { speaker: '한류애 동아리장', text: '한식에 관심이 있다면 언제든 찾아오세요.' },

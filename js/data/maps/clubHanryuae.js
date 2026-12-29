@@ -26,7 +26,7 @@ export const clubHanryuae = {
     // 동아리장: 동아리 소개 대화
     { id: 'club_hanryuae_leader', col: 9, row: 4, dialogueId: 'speech_hanryuae' },
     // 메인 캐릭터: 임시 대사(TODO), 실제 대사는 dialogues.js에서 작성
-    { id: 'friend_taehun', col: 15, row: 8, dialogueId: 'taehun_club_intro' },
+    { id: 'friend_chanhwan', col: 15, row: 8, dialogueId: 'chanhwan_club_intro' },
   ],
   exits: [
     // 왼쪽 출입구: 강당으로 돌아감
