@@ -2,7 +2,7 @@
 // 사용할 수 있는 type은 story/actions/actionTypes.js 참고
 // 위치는 모두 타일 칸(col, row)
 
-// 시작 컷신 (맵 B): 김 선생님의 환영, 보성 등장
+// 시작 컷신 (맵 B): 구익쌤의 환영, 보성 등장
 const prologue = [
   // 맵 B로 이동해서 시작
   { type: 'sceneTransition', mapId: 'mapB', spawn: { col: 20, row: 9 } },
@@ -49,7 +49,7 @@ const clubIntro = [
   { type: 'cameraFocus', target: { npcId: 'club_neulpum_leader' }, duration: 0.8 },
   { type: 'moveNpc', npcId: 'club_neulpum_leader', to: { col: 15, row: 5 }, speed: 90 },
   { type: 'dialogue', dialogueId: 'speech_neulpum' },
-  { type: 'dialogue', dialogueId: 'reaction_seongju' },
+  { type: 'dialogue', dialogueId: 'reaction_player' },
   { type: 'moveNpc', npcId: 'club_neulpum_leader', to: { col: 19, row: 2 }, speed: 90 },
   { type: 'wait', duration: 0.5 },
 

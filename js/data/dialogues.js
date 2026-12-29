@@ -1,21 +1,24 @@
 // 대화 데이터: dialogueId별 대사 배열
 // choices: 최대 4개. text(표시), value(결과 값), next(다음 dialogueId, 생략 가능)
+// 대사(speaker, text, 선택지)에서 {변수}를 쓸 수 있음 (story/textFormat.js 참고)
+//   {playerName}           플레이어 이름
+//   {playerName:vocative}  이름 + 야/아 (받침에 따라 자동)  예) 철수야 / 민준아
 export const dialogues = {
   minji_intro: [
-    { speaker: '민지', text: '안녕! 너 새로 온 학생이지?' },
-    { speaker: '민지', text: '우리 학교는 요리 동아리가 유명해.' },
-    { speaker: '민지', text: '한식, 양식, 일식 중에 골라 봐!' },
+    { speaker: '희정', text: '안녕! 너 새로 온 학생이지?' },
+    { speaker: '희정', text: '우리 학교는 요리 동아리가 유명해.' },
+    { speaker: '희정', text: '한식, 양식, 일식 중에 골라 봐!' },
   ],
 
   // 보성: 컷신 뒤에 말을 걸었을 때
   boseong_chat: [
-    { speaker: '보성', text: '성주야, 학교는 좀 둘러봤어?' },
+    { speaker: '보성', text: '{playerName:vocative}, 학교는 좀 둘러봤어?' },
     { speaker: '보성', text: '요리 동아리가 유명하대. 나중에 같이 가 보자!' },
   ],
 
   // 시작 컷신
   cutscene_kim_welcome: [
-    { speaker: '김 선생님', text: '성주야, 학교에 온 걸 환영한다.' },
+    { speaker: '구익쌤', text: '{playerName:vocative}, 학교에 온 걸 환영한다.' },
   ],
   cutscene_boseong_hello: [
     { speaker: '보성', text: '안녕! 난 보성이야.' },
@@ -47,12 +50,12 @@ export const dialogues = {
   reaction_boseong: [
     { speaker: '보성', text: '가오는 양식이지 ㅋㅋ' },
   ],
-  reaction_seongju: [
-    { speaker: '성주', text: '가면 스시 줄려나?' },
+  reaction_player: [
+    { speaker: '{playerName}', text: '가면 스시 줄려나?' },
   ],
   // 동아리 소개 컷신: 마무리
   club_intro_end: [
-    { speaker: '김 선생님', text: '이제 자유롭게 학교를 둘러보고 원하는 동아리를 선택하세요.' },
+    { speaker: '구익쌤', text: '이제 자유롭게 학교를 둘러보고 원하는 동아리를 선택하세요.' },
   ],
 
   // 컷신 뒤에 강당에서 말을 걸었을 때
@@ -69,20 +72,20 @@ export const dialogues = {
     { speaker: '늘픔 동아리장', text: '기본기부터 차근차근 배울 사람을 기다립니다.' },
   ],
 
-  // 김 선생님: 처음 대화 (끝나면 quest_intro 시작)
+  // 구익쌤: 처음 대화 (끝나면 quest_intro 시작)
   kim_intro: [
-    { speaker: '김 선생님', text: '어서 오렴. 학교는 좀 둘러봤니?' },
-    { speaker: '김 선생님', text: '먼저 교실로 가보렴.' },
+    { speaker: '구익쌤', text: '어서 오렴. 학교는 좀 둘러봤니?' },
+    { speaker: '구익쌤', text: '먼저 교실로 가보렴.' },
   ],
   // 퀘스트 진행 중에 다시 말을 걸었을 때
   kim_quest_active: [
-    { speaker: '김 선생님', text: '교실은 이 방 오른쪽 끝에 있단다. 먼저 다녀오렴.' },
+    { speaker: '구익쌤', text: '교실은 이 방 오른쪽 끝에 있단다. 먼저 다녀오렴.' },
   ],
   // 퀘스트 완료 후 (동아리 선택지)
   kim_quest_done: [
-    { speaker: '김 선생님', text: '교실은 잘 다녀왔니?' },
+    { speaker: '구익쌤', text: '교실은 잘 다녀왔니?' },
     {
-      speaker: '김 선생님',
+      speaker: '구익쌤',
       text: '그럼 어느 동아리에 관심이 있니?',
       choices: [
         { text: '한식', value: 'korean', next: 'club_korean' },
@@ -93,13 +96,13 @@ export const dialogues = {
   ],
 
   club_korean: [
-    { speaker: '김 선생님', text: '한식이구나. 따뜻한 국물 냄새가 나는 곳이지.' },
+    { speaker: '구익쌤', text: '한식이구나. 따뜻한 국물 냄새가 나는 곳이지.' },
   ],
   club_western: [
-    { speaker: '김 선생님', text: '양식이구나. 파스타 연습이 한창이란다.' },
+    { speaker: '구익쌤', text: '양식이구나. 파스타 연습이 한창이란다.' },
   ],
   club_japanese: [
-    { speaker: '김 선생님', text: '일식이구나. 차분하게 집중하는 동아리야.' },
+    { speaker: '구익쌤', text: '일식이구나. 차분하게 집중하는 동아리야.' },
   ],
 
   // 테스트 오브젝트

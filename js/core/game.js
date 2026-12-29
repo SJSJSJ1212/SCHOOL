@@ -29,8 +29,10 @@ const MAX_DELTA_TIME = 0.05;
 const CUTSCENE_SKIP_KEY = 'Escape';
 
 export class Game {
-  constructor(canvas) {
+  // playerData: 플레이어 이름 등 (게임 전체에서 공통으로 사용)
+  constructor(canvas, playerData) {
     this.canvas = canvas;
+    this.playerData = playerData;
     this.canvas.width = SCREEN_WIDTH;
     this.canvas.height = SCREEN_HEIGHT;
     this.ctx = canvas.getContext('2d');
@@ -52,7 +54,10 @@ export class Game {
     this.camera.follow(this.player, this.scene.map);
 
     const dialogueBox = new DialogueBox(canvas.parentElement);
-    this.dialogue = new DialogueManager(dialogues, dialogueBox, this.events);
+    // 대사 속 {playerName}을 플레이어 이름으로 바꾸기 위한 변수
+    this.dialogue = new DialogueManager(dialogues, dialogueBox, this.events, () => ({
+      playerName: this.playerData.name,
+    }));
 
     // 오브젝트의 interact()와 컷신 Action이 함께 쓰는 시스템 모음
     this.systems = {
@@ -62,6 +67,7 @@ export class Game {
       quests: this.quests,
       inventory: this.inventory,
       progress: this.progress,
+      playerData: this.playerData,
       events: this.events,
     };
     this.interaction = new PlayerInteractionManager(this.systems);
@@ -71,7 +77,7 @@ export class Game {
     this.deltaTime = 0;
     this.elapsedTime = 0; // 루프 동작 확인용
 
-    // 게임 시작 시 컷신 자동 재생 (필요 없으면 이 줄을 지우면 됨)
+    // 테스트: 게임 시작 후 바로 컷신 실행 (필요 없으면 이 줄을 지우면 됨)
     this.cutscene.play('intro_test');
   }
 

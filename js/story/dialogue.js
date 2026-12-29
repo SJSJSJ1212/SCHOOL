@@ -1,12 +1,16 @@
 // 대화 상태 관리: 현재 대사와 선택지
+import { formatText } from './textFormat.js';
+
 const MAX_CHOICES = 4;
 
 export class DialogueManager {
   // events: 대화가 끝났을 때 알릴 이벤트 버스 (없어도 동작)
-  constructor(dialogues, dialogueBox, events = null) {
+  // getVariables: 대사의 {변수}를 바꿀 값을 돌려주는 함수 (예: () => ({ playerName: '철수' }))
+  constructor(dialogues, dialogueBox, events = null, getVariables = () => ({})) {
     this.dialogues = dialogues;
     this.box = dialogueBox;
     this.events = events;
+    this.getVariables = getVariables;
     this.dialogueId = null;
     this.lines = null; // 진행 중인 대사 배열 (없으면 null)
     this.index = 0;
@@ -57,7 +61,17 @@ export class DialogueManager {
     const line = this.lines[this.index];
     this.choices = (line.choices ?? []).slice(0, MAX_CHOICES);
     this.selectedIndex = 0;
-    this.box.show(line, this.choices);
+
+    // 화면에 보여줄 때만 {변수}를 바꿈 (원본 대화 데이터는 그대로)
+    const variables = this.getVariables();
+    this.box.show(
+      {
+        ...line,
+        speaker: formatText(line.speaker, variables),
+        text: formatText(line.text, variables),
+      },
+      this.choices.map((choice) => ({ ...choice, text: formatText(choice.text, variables) }))
+    );
   }
 
   // 위아래 끝에서는 반대쪽으로 순환
