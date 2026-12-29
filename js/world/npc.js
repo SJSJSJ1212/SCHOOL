@@ -3,6 +3,7 @@ export class NPC {
   constructor(data, tileSize) {
     this.id = data.id;
     this.name = data.name;
+    this.dialogueId = data.dialogueId; // 대사는 dialogues.js에 있음
     this.color = data.color;
     this.x = data.col * tileSize;
     this.y = data.row * tileSize;

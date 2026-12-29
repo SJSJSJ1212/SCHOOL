@@ -4,8 +4,11 @@ import { Player } from '../world/player.js';
 import { TileMap } from '../world/map.js';
 import { Camera } from '../world/camera.js';
 import { NPC } from '../world/npc.js';
+import { DialogueManager } from '../story/dialogue.js';
+import { DialogueBox } from '../ui/dialogueBox.js';
 import { testMap } from '../data/maps.js';
 import { characters } from '../data/characters.js';
+import { dialogues } from '../data/dialogues.js';
 
 const SCREEN_WIDTH = 640;
 const SCREEN_HEIGHT = 480;
@@ -34,6 +37,9 @@ export class Game {
     this.npcs = characters.map((data) => new NPC(data, this.map.tileSize));
     this.nearbyNpc = null; // 지금 대화할 수 있는 NPC
 
+    const dialogueBox = new DialogueBox(canvas.parentElement);
+    this.dialogue = new DialogueManager(dialogues, dialogueBox);
+
     this.lastTime = null;
     this.deltaTime = 0;
     this.elapsedTime = 0; // 루프 동작 확인용
@@ -58,6 +64,19 @@ export class Game {
   // 게임 상태를 갱신
   update(deltaTime) {
     this.elapsedTime += deltaTime;
+
+    // 대화 중에는 대화만 진행 (이동 불가)
+    if (this.dialogue.isActive) {
+      this.dialogue.update(this.input);
+    } else {
+      this.updateExploration(deltaTime);
+    }
+
+    this.input.endFrame();
+  }
+
+  // 탐험 상태: 이동, 카메라, NPC 상호작용
+  updateExploration(deltaTime) {
     this.player.update(deltaTime, this.input, this.map, this.npcs);
     this.camera.follow(this.player, this.map);
 
@@ -65,8 +84,6 @@ export class Game {
     if (this.nearbyNpc && this.input.wasPressed('KeyE')) {
       this.interact(this.nearbyNpc);
     }
-
-    this.input.endFrame();
   }
 
   // 대화 거리 안에서 가장 가까운 NPC를 찾음 (없으면 null)
@@ -88,9 +105,8 @@ export class Game {
     return nearest;
   }
 
-  // 나중에 여기서 대화 시스템을 호출
   interact(npc) {
-    console.log(npc.name);
+    this.dialogue.start(npc.dialogueId);
   }
 
   // 화면을 그림
@@ -103,7 +119,9 @@ export class Game {
     this.map.render(ctx, camera);
     for (const npc of this.npcs) npc.render(ctx);
     this.player.render(ctx);
-    if (this.nearbyNpc) this.renderInteractHint(this.nearbyNpc);
+    if (this.nearbyNpc && !this.dialogue.isActive) {
+      this.renderInteractHint(this.nearbyNpc);
+    }
     ctx.restore();
 
     // 화면 고정 정보: 카메라의 영향을 받지 않음
