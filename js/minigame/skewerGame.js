@@ -1,4 +1,5 @@
 // 떡꼬치 만들기: 주문에 나온 재료를 왼쪽부터 순서대로 꽂기 (꼬치 5개, 실수는 2번까지)
+import { controlText, isMobile } from '../core/controlMode.js';
 import { MiniGame, drawPanel, drawStatus, drawResult } from './miniGame.js';
 import { COLORS, font, fillRound } from '../ui/theme.js';
 
@@ -17,6 +18,7 @@ export class SkewerGame extends MiniGame {
     super();
     this.round = 0; // 완성한 꼬치 수
     this.mistakes = 0;
+    this.touchKeys = INGREDIENTS;
     this.newOrder();
   }
 
@@ -58,7 +60,10 @@ export class SkewerGame extends MiniGame {
   }
 
   render(ctx, width, height) {
-    drawPanel(ctx, width, height, '떡꼬치 만들기', '주문에 나온 재료를 왼쪽부터 순서대로 꽂으세요 (A S D F)');
+    drawPanel(ctx, width, height, '떡꼬치 만들기', controlText(
+      '주문에 나온 재료를 왼쪽부터 순서대로 꽂으세요 (A S D F)',
+      '주문에 나온 재료를 왼쪽부터 순서대로 누르세요'
+    ));
 
     const total = ORDER_LENGTHS.length;
     drawStatus(ctx, width, `꼬치 ${Math.min(this.round + 1, total)} / ${total}   실수 ${this.mistakes} / ${MAX_MISTAKES}`);
@@ -86,8 +91,8 @@ export class SkewerGame extends MiniGame {
       }
     });
 
-    // 재료별 키 안내
-    INGREDIENTS.forEach((item, index) => {
+    // 재료별 키 안내 (모바일은 버튼에 재료 이름이 있어서 필요 없음)
+    if (!isMobile()) INGREDIENTS.forEach((item, index) => {
       const x = width / 2 + (index - 1.5) * 110;
       fillRound(ctx, x - 24, 290, 48, 48, 10, COLORS.blue);
       ctx.fillStyle = '#ffffff';

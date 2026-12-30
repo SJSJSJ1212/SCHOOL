@@ -22,6 +22,16 @@ export class InputManager {
     });
   }
 
+  // 화면의 버튼(터치 조작)이 키를 누르고 떼는 것과 같은 효과를 냄
+  press(code) {
+    this.justPressedKeys.add(code);
+    this.pressedKeys.add(code);
+  }
+
+  release(code) {
+    this.pressedKeys.delete(code);
+  }
+
   isDown(code) {
     return this.pressedKeys.has(code);
   }
