@@ -82,6 +82,13 @@ export async function openSettings(container, settings) {
   const uiSize = createSegment(UI_SIZES, () => settings.get('uiSize'), (value) => settings.set('uiSize', value));
   addRow(modal.panel, 'UI 크기', uiSize.segment);
 
+  const graphics = createSegment(
+    [{ value: 'high', label: '고급 (3D)' }, { value: 'basic', label: '기본 (2D)' }],
+    () => settings.get('graphics'),
+    (value) => settings.set('graphics', value)
+  );
+  addRow(modal.panel, '그래픽', graphics.segment);
+
   modal.addButtons([{ label: '닫기', onSelect: () => modal.close() }]);
 
   // 전체화면은 브라우저가 직접 바꿀 수도 있으므로 바뀔 때마다 표시를 맞춤

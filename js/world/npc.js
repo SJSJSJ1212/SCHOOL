@@ -1,5 +1,6 @@
 // NPC: 말을 걸 수 있는 캐릭터 (Interactable의 한 종류)
 import { Interactable } from './interactable.js';
+import { CharacterSprite } from './characterSprite.js';
 import { matchesCondition } from '../story/conditions.js';
 
 const WANDER_SPEED = 80; // 서성일 때 움직이는 속도(픽셀/초)
@@ -11,6 +12,8 @@ export class NPC extends Interactable {
     super({ ...data, type: 'npc', label: data.name, prompt: '대화' }, tileSize);
     this.name = data.name;
     this.dialogueId = data.dialogueId; // 대사는 dialogues.js에 있음
+    this.facing = data.facing ?? 'down'; // 처음 바라보는 방향 (맵 데이터에서 지정 가능)
+    this.sprite = this.createSprite(data);
     // 플레이어/퀘스트 상태에 따라 대화를 바꾸는 규칙 (맵 데이터에서 지정, 위에서부터 먼저 맞는 것)
     // 예) { when: { club: 'hanryuae' }, dialogueId: 'hanryuae_leader_member' }
     // when을 생략한 규칙은 항상 맞음 (맨 아래에 기본 대화로 쓸 수 있음)
@@ -29,12 +32,37 @@ export class NPC extends Interactable {
     this.moveTarget = null; // 지금 향하는 칸의 위치(픽셀)
   }
 
+  // data.sprite: 시트 파일 이름. 여러 개면 자리에 따라 하나를 골라 엑스트라가 서로 다르게 보임
+  createSprite({ sprite, col, row }) {
+    if (!sprite) return null;
+    const files = [sprite].flat();
+    return new CharacterSprite(this, files[(Math.floor(col / 2) + Math.floor(row)) % files.length]);
+  }
+
+  // 안내 문구를 띄울 높이: 머리 위
+  get hintTop() {
+    return this.sprite ? this.sprite.top : this.y;
+  }
+
+  renderBody(ctx) {
+    if (!this.sprite?.render(ctx)) super.renderBody(ctx); // 그림이 없으면 색 네모
+  }
+
   // 맞는 규칙이 있으면 그 대화, 없으면 기본 대화(퀘스트 상태에 따른 대화 변경 포함)를 시작
-  interact({ dialogue, quests, playerData }) {
+  interact({ dialogue, quests, playerData, player }) {
+    this.lookAt(player);
     const rule = this.dialogueRules.find((r) => matchesCondition(r.when, playerData, quests));
     const dialogueId = rule ? rule.dialogueId : quests.getDialogueId(this.id, this.dialogueId);
 
     dialogue.start(dialogueId);
+  }
+
+  // 말을 건 플레이어 쪽을 바라봄
+  lookAt(target) {
+    const dx = target.x - this.x;
+    const dy = target.y - this.y;
+    if (Math.abs(dx) > Math.abs(dy)) this.facing = dx > 0 ? 'right' : 'left';
+    else this.facing = dy > 0 ? 'down' : 'up';
   }
 
   // 매 프레임 호출 (자유롭게 돌아다니는 중에만)

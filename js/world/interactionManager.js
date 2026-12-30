@@ -59,7 +59,7 @@ export class PlayerInteractionManager {
     const boxWidth = keySize + 6 + ctx.measureText(target.prompt).width + 16;
     const boxHeight = 24;
     const x = target.x + target.width / 2 - boxWidth / 2;
-    const y = target.y - boxHeight - 8;
+    const y = Math.max(4, target.hintTop - boxHeight - 8); // 맵 위로 벗어나지 않게
 
     drawGlass(ctx, x, y, boxWidth, boxHeight, { radius: 8, alpha: 0.85 });
     fillRound(ctx, x + 6, y + 4, keySize, keySize, 5, COLORS.blue);
