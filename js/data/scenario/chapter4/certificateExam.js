@@ -4,6 +4,7 @@
 //       records.chapter4_exam_done = true
 // 시험 문제/합격 기준은 data/exams/hansikExam.js
 import { showChapterTransition } from '../../cutsceneParts.js';
+import { songdoOpening } from './songdoWalk.js';
 
 export const dialogues = {
   exam_intro: [
@@ -44,12 +45,12 @@ const examGame = {
   onFailure: 'exam_fail',
 };
 
-// 시험이 끝난 뒤의 공통 처리 (합격/불합격 모두)
 const examDone = [
   { type: 'setRecord', key: 'chapter4_exam_done', value: true },
   { type: 'questComplete', questId: 'certificate_exam' },
+  // 며칠 후 송도 바닷가로 이어짐 (songdoWalk.js)
+  ...songdoOpening,
 ];
-
 // 챕터 전환 + 시험 시작 (다른 컷신 끝에 이어 붙일 수 있게 배열로 내보냄)
 export const chapter4Opening = [
   ...showChapterTransition({

@@ -6,6 +6,8 @@ import { Camera } from '../world/camera.js';
 import { MapLoader } from '../world/mapLoader.js';
 import { SceneManager } from '../world/sceneManager.js';
 import { PlayerInteractionManager } from '../world/interactionManager.js';
+import { FollowerManager } from '../world/followerManager.js';
+import { TriggerManager } from '../world/triggerManager.js';
 import { DialogueManager } from '../story/dialogue.js';
 import { QuestManager } from '../story/quest.js';
 import { Inventory } from '../story/inventory.js';
@@ -22,6 +24,8 @@ import { characters } from '../data/characters.js';
 import { dialogues } from '../data/dialogues.js';
 import { quests } from '../data/quests.js';
 import { cutscenes } from '../data/cutscenes.js';
+import { followers as followerData } from '../data/followers.js';
+import { triggers as triggerData } from '../data/triggers.js';
 
 const SCREEN_WIDTH = 640;
 const SCREEN_HEIGHT = 480;
@@ -117,6 +121,10 @@ export class Game {
     };
     this.interaction = new PlayerInteractionManager(this.systems);
     this.cutscene = new CutsceneManager(this.systems, cutscenes);
+
+    // 따라오는 친구들(data/followers.js)과 지나가면 컷신이 재생되는 이벤트 구역(data/triggers.js)
+    this.followers = new FollowerManager(followerData);
+    this.triggers = new TriggerManager(triggerData, this.playerData, this.saveManager, this.cutscene);
 
     // 컷신이 끝나면 그 자리를 저장하고, 창을 닫거나 새로고침할 때도 저장
     this.events.on('cutsceneEnded', () => this.saveLocation());
@@ -240,7 +248,7 @@ export class Game {
     this.camera.follow(target, this.scene.map);
   }
 
-  // 탐험 상태: 이동, 맵 전환, 상호작용, 카메라
+  // 탐험 상태: 이동, 맵 전환, 이벤트 구역, 상호작용, 카메라
   updateExploration(deltaTime) {
     this.player.update(deltaTime, this.input, this.scene.map, this.scene.obstacles);
 
@@ -248,6 +256,9 @@ export class Game {
     for (const object of this.scene.interactables) {
       object.update?.(deltaTime, this.scene.map, this.scene.obstacles, this.player);
     }
+
+    // 따라오는 친구들이 플레이어가 지나온 길을 따라 걸음
+    this.followers.update(this.player, this.scene);
 
     // 출입구에 조건(when)이 있을 수 있어서 플레이어 상태와 퀘스트를 함께 넘김
     const changedScene = this.scene.checkExits(this.player, {
@@ -257,6 +268,8 @@ export class Game {
 
     if (changedScene) {
       this.interaction.clear();
+    } else if (this.triggers.update(this.player, this.scene, this.quests)) {
+      this.interaction.clear(); // 이벤트 구역에 들어가 컷신이 시작됨
     } else {
       this.interaction.update(this.player, this.scene.interactables, this.input);
     }

@@ -18,7 +18,8 @@ import * as festivalStart from './chapter2/festivalStart.js';
 import * as festivalPrep from './chapter2/festivalPrep.js';
 import * as contest from './chapter3/contest.js';
 import * as certificateExam from './chapter4/certificateExam.js';
+import * as songdoWalk from './chapter4/songdoWalk.js';
 import * as common from './common.js';
 import * as legacy from './legacy.js';
 
-export const storyModules = [opening, clubJoin, midterm, festivalStart, festivalPrep, contest, certificateExam, common, legacy];
+export const storyModules = [opening, clubJoin, midterm, festivalStart, festivalPrep, contest, certificateExam, songdoWalk, common, legacy];
