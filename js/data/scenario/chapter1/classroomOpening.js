@@ -63,7 +63,7 @@ const walkOutTogether = [
   focusNpc('friend_seongju'),
   ...npcWalk('friend_seongju', OUT),
   focusNpc('friend_minchae'),
-  ...npcWalk('friend_minchae', { col: 1, row: 3 }, { col: 1, row: 7 }, OUT),
+  ...npcWalk('friend_minchae', { col: 1, row: 11 }, { col: 1, row: 7 }, OUT),
   { type: 'cameraFocus', target: 'player' },
   { type: 'movePlayer', to: { col: 7, row: 7 }, speed: WALK_SPEED, first: 'x' },
   { type: 'movePlayer', to: OUT, speed: WALK_SPEED },
