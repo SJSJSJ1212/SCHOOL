@@ -12,7 +12,7 @@ export class MiniGameManager {
     return this.active !== null;
   }
 
-  // 미니게임 시작. 끝나면 onFinish(성공 여부)를 호출. 없는 id면 false
+  // 미니게임 시작. 끝나면 onFinish(성공 여부, 미니게임 객체)를 호출. 없는 id면 false
   start(id, onFinish) {
     const MiniGameClass = this.games[id];
     if (!MiniGameClass) {
@@ -30,10 +30,10 @@ export class MiniGameManager {
 
     this.active.update(deltaTime, input);
     if (this.active.finished) {
-      const { success } = this.active;
+      const game = this.active;
       const callback = this.onFinish;
       this.cancel();
-      callback?.(success);
+      callback?.(game.success, game);
     }
   }
 

@@ -1,0 +1,79 @@
+// 챕터 4 - 3학년 <졸업 시즌>: 첫 번째 이벤트 "한식산업기사 필기시험"
+// 흐름: 챕터 전환 -> 3학년 6반 교실 -> 구익쌤 안내 -> 시험 -> 결과 대사 -> 퀘스트 완료
+// 저장: records.certificateExam = { passed, score, total } (엔딩에서 구익쌤 대사/연출에 사용 예정)
+//       records.chapter4_exam_done = true
+// 시험 문제/합격 기준은 data/exams/hansikExam.js
+import { showChapterTransition } from '../../cutsceneParts.js';
+
+export const dialogues = {
+  exam_intro: [
+    { speaker: '구익쌤', text: '이제 여러분의 마지막 큰 시험이 남았습니다.' },
+    { speaker: '구익쌤', text: '오늘은 한식산업기사 필기시험을 보는 날입니다.' },
+    { speaker: '구익쌤', text: '그동안 배운 것을 믿고 끝까지 최선을 다하세요.' },
+  ],
+  exam_friends_nervous: [
+    { speaker: '보성', text: '...심장 터질 것 같아.' },
+    { speaker: '찬환', text: '다 외웠는데 왜 다 까먹은 것 같노.' },
+    { speaker: '성주', text: '하... 귀찮은데 떨리기까지 하네.' },
+    { speaker: '태훈', text: '우리 여기까지 같이 왔잖아. 할 수 있다!' },
+  ],
+  exam_pass_talk: [
+    { speaker: '구익쌤', text: '시험 결과가 나왔다.' },
+    { speaker: '구익쌤', text: '합격이다. 그동안 정말 고생했다.' },
+    { speaker: '보성', text: '와, 진짜 대단하다!' },
+  ],
+  exam_fail_talk: [
+    { speaker: '구익쌤', text: '시험 결과가 나왔다.' },
+    { speaker: '구익쌤', text: '아쉽지만 이번에는 합격하지 못했구나. 고개 들어라.' },
+    { speaker: '보성', text: '괜찮아. 다음이 있잖아.' },
+  ],
+
+  // 교실의 평소 대화
+  exam_kim_talk: [{ speaker: '구익쌤', text: '긴장하지 말고, 아는 것부터 차근차근.' }],
+  exam_boseong_talk: [{ speaker: '보성', text: '손에 땀이 나...' }],
+  exam_chanhwan_talk: [{ speaker: '찬환', text: '마지막 시험이라 생각하니 더 떨린다.' }],
+  exam_seongju_talk: [{ speaker: '성주', text: '그냥 빨리 끝났으면 좋겠다...' }],
+  exam_taehun_talk: [{ speaker: '태훈', text: '우리 다 같이 합격하자!' }],
+};
+
+const examGame = {
+  type: 'miniGame',
+  id: 'hansikExam',
+  recordKey: 'certificateExam', // 시험 결과를 이 이름으로 저장
+  onSuccess: 'exam_pass',
+  onFailure: 'exam_fail',
+};
+
+// 시험이 끝난 뒤의 공통 처리 (합격/불합격 모두)
+const examDone = [
+  { type: 'setRecord', key: 'chapter4_exam_done', value: true },
+  { type: 'questComplete', questId: 'certificate_exam' },
+];
+
+// 챕터 전환 + 시험 시작 (다른 컷신 끝에 이어 붙일 수 있게 배열로 내보냄)
+export const chapter4Opening = [
+  ...showChapterTransition({
+    timeText: '시간은 빠르게 흘러...',
+    title: '3학년',
+    subtitle: '<졸업 시즌>',
+    whileBlack: [{ type: 'sceneTransition', mapId: 'classroom_3' }],
+  }),
+  { type: 'questStart', questId: 'certificate_exam' },
+  { type: 'dialogue', dialogueId: 'exam_intro' },
+  { type: 'dialogue', dialogueId: 'exam_friends_nervous' },
+  examGame,
+];
+
+export const cutscenes = {
+  chapter4_start: chapter4Opening,
+  exam_pass: [{ type: 'dialogue', dialogueId: 'exam_pass_talk' }, ...examDone],
+  exam_fail: [{ type: 'dialogue', dialogueId: 'exam_fail_talk' }, ...examDone],
+};
+
+export const quests = {
+  certificate_exam: {
+    title: '한식산업기사 시험',
+    objective: '한식산업기사 필기시험을 보자.',
+    type: 'main',
+  },
+};

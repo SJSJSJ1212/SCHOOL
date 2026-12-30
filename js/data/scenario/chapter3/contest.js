@@ -3,6 +3,7 @@
 // 시작: 컷신 chapter3_start를 재생 (축제 당일 이벤트가 만들어지면 그 마지막에 ...chapter3Opening을 이어 붙이면 됨)
 // 기록: contest_final_cleared(결승 성공 여부) / contest_medal / chapter3_done = true
 import { showChapterTransition } from '../../cutsceneParts.js';
+import { chapter4Opening } from '../chapter4/certificateExam.js';
 
 export const dialogues = {
   // 시작 연결용 대화 (축제 당일 이벤트 완성 전까지 구익쌤에게 말을 걸어 시작)
@@ -94,6 +95,8 @@ const contestEnding = [
   { type: 'questComplete', questId: 'contest' },
   // 검은 화면 유지 (hold): 다음 챕터의 fadeIn이 나올 때까지 그대로 둠
   { type: 'fadeOut', duration: 2.5, hold: true },
+    // 챕터 4로 이어짐: 이미 검은 화면에서 "시간은 빠르게 흘러..." -> 3학년 <졸업 시즌> -> 3학년 6반 교실 -> 시험
+  ...chapter4Opening,
 ];
 
 // 챕터 전환 + 대회 시작 (다른 컷신 끝에 이어 붙일 수 있게 배열로 내보냄)

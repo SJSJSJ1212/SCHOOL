@@ -1,0 +1,143 @@
+// 시험 미니게임: 4지선다 문제를 한 문제씩 풀고, 합격 여부를 판정해서 기록으로 남김
+// 시험 데이터(문제, 합격 기준)는 생성할 때 받음 -> data/exams/ 참고
+// game.record = { passed, score, total } 를 컷신의 miniGame 동작(recordKey)이 저장 기록에 넣어 줌
+// 결과: 합격이면 success = true (컷신의 onSuccess), 불합격이면 false (onFailure)
+import { MiniGame, drawPanel } from './miniGame.js';
+
+const INPUT_GUARD_SECONDS = 0.3; // 시작/전환 직후 잘못 눌리는 것을 막는 시간
+const CONFIRM_KEYS = ['Enter', 'Space', 'KeyE'];
+const DIGIT_KEYS = ['Digit1', 'Digit2', 'Digit3', 'Digit4'];
+
+// 글자 수 기준으로 줄을 나눔 (한글은 띄어쓰기가 없어도 줄바꿈 가능)
+function wrapText(ctx, text, maxWidth) {
+  const lines = [];
+  let line = '';
+  for (const char of text) {
+    if (ctx.measureText(line + char).width > maxWidth && line) {
+      lines.push(line);
+      line = char;
+    } else {
+      line += char;
+    }
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+
+export class ExamGame extends MiniGame {
+  constructor(exam) {
+    super();
+    this.exam = exam;
+
+    const pool = [...exam.questions];
+    if (exam.shuffle) pool.sort(() => Math.random() - 0.5);
+    this.questions = pool.slice(0, exam.questionCount);
+
+    this.phase = 'question'; // 'question' -> 'result'
+    this.index = 0; // 지금 풀고 있는 문제 번호
+    this.selected = 0; // 커서가 있는 선택지
+    this.score = 0;
+    this.passed = false;
+    this.record = null;
+    this.guard = INPUT_GUARD_SECONDS;
+  }
+
+  update(deltaTime, input) {
+    if (this.guard > 0) {
+      this.guard -= deltaTime;
+      return;
+    }
+
+    if (this.phase === 'question') this.handleQuestion(input);
+    else this.handleResult(input);
+  }
+
+  handleQuestion(input) {
+    const choiceCount = this.questions[this.index].choices.length;
+
+    if (input.wasPressed('ArrowUp') || input.wasPressed('KeyW')) {
+      this.selected = (this.selected - 1 + choiceCount) % choiceCount;
+    }
+    if (input.wasPressed('ArrowDown') || input.wasPressed('KeyS')) {
+      this.selected = (this.selected + 1) % choiceCount;
+    }
+
+    // 숫자 키는 바로 선택
+    const digit = DIGIT_KEYS.findIndex((code, i) => i < choiceCount && input.wasPressed(code));
+    if (digit >= 0) {
+      this.choose(digit);
+    } else if (CONFIRM_KEYS.some((code) => input.wasPressed(code))) {
+      this.choose(this.selected);
+    }
+  }
+
+  choose(choiceIndex) {
+    if (choiceIndex === this.questions[this.index].answer) this.score += 1;
+
+    this.index += 1;
+    this.selected = 0;
+    if (this.index >= this.questions.length) this.finishExam();
+  }
+
+  // 모든 문제를 풀면 합격 여부를 정하고 결과 화면으로
+  finishExam() {
+    this.passed = this.score >= this.exam.passScore;
+    this.record = { passed: this.passed, score: this.score, total: this.questions.length };
+    this.phase = 'result';
+    this.guard = INPUT_GUARD_SECONDS;
+  }
+
+  handleResult(input) {
+    if (CONFIRM_KEYS.some((code) => input.wasPressed(code))) {
+      this.success = this.passed;
+      this.finished = true;
+    }
+  }
+
+  render(ctx, width, height) {
+    const hint = this.phase === 'question' ? '1~4 또는 ↑ ↓ 로 고르고 Enter / Space로 확정' : 'Space를 눌러 계속';
+    drawPanel(ctx, width, height, this.exam.title, hint);
+
+    if (this.phase === 'question') this.renderQuestion(ctx, width);
+    else this.renderResult(ctx, width, height);
+  }
+
+  renderQuestion(ctx, width) {
+    const question = this.questions[this.index];
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#9ca3af';
+    ctx.font = '16px sans-serif';
+    ctx.fillText(`${this.index + 1} / ${this.questions.length}`, width / 2, 94);
+
+    // 문제
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 20px sans-serif';
+    const lines = wrapText(ctx, question.question, width - 120);
+    lines.forEach((line, i) => ctx.fillText(line, 60, 134 + i * 28));
+
+    // 선택지
+    ctx.font = '17px sans-serif';
+    const top = 134 + lines.length * 28 + 14;
+    question.choices.forEach((choice, i) => {
+      const y = top + i * 56;
+      ctx.fillStyle = i === this.selected ? '#3b4a8a' : '#1f2937';
+      ctx.fillRect(60, y, width - 120, 46);
+      ctx.fillStyle = '#ffffff';
+      const choiceLines = wrapText(ctx, `${i + 1}. ${choice}`, width - 150);
+      choiceLines.slice(0, 2).forEach((line, j) => ctx.fillText(line, 76, y + (choiceLines.length > 1 ? 19 : 29) + j * 20));
+    });
+  }
+
+  renderResult(ctx, width, height) {
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 32px sans-serif';
+    ctx.fillText(`정답 : ${this.score} / ${this.questions.length}`, width / 2, height / 2 - 20);
+
+    ctx.fillStyle = this.passed ? '#86efac' : '#fca5a5';
+    ctx.font = 'bold 48px sans-serif';
+    ctx.fillText(this.passed ? '합격!' : '불합격...', width / 2, height / 2 + 50);
+  }
+}

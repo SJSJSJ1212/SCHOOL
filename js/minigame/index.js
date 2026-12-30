@@ -3,6 +3,7 @@ import { YakgwaGame } from './yakgwaGame.js';
 import { AglioGame } from './aglioGame.js';
 import { FishingGame } from './fishingGame.js';
 import { ContestEasyGame, ContestHardGame } from './contestGames.js';
+import { HansikExamGame } from './hansikExamGame.js';
 
 export const miniGames = {
   yakgwa: YakgwaGame, // 한류애: 약과 만들기
@@ -10,4 +11,5 @@ export const miniGames = {
   fishing: FishingGame, // 늘픔: 붕어 잡기
   contestEasy: ContestEasyGame, // 요리대회 예선 (쉬움)
   contestHard: ContestHardGame, // 요리대회 결승 (매우 어려움)
+  hansikExam: HansikExamGame, // 한식산업기사 필기시험
 };
