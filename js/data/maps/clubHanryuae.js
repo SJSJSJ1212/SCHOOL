@@ -37,14 +37,16 @@ export const clubHanryuae = {
       // 축제 선택을 아직 안 했다면 다시 물어봄 (선택 전에 새로고침했을 때)
       dialogueRules: [
         {
-          when: { club: 'hanryuae', quest: { id: 'midterm', state: 'completed' }, record: { key: 'festival', exists: false } },
+          when: { club: 'hanryuae', quest: { id: 'midterm', state: 'completed' }, record: { key: 'helped_chanhwan', exists: false } },
           dialogueId: 'festival_intro_hanryuae',
         },
       ],
     },
   ],
   exits: [
-    // 왼쪽 출입구: 강당으로 돌아감
+    // 중간고사 이후(챕터 2)에는 축제 준비 중인 맵 A로 나감 (부스 앞)
+    { x: 0, y: 6, width: 1, height: 3, to: 'mapA_festival', spawn: { col: 8, row: 6 }, when: { quest: { id: 'midterm', state: 'completed' } } },
+    // 그 전에는 왼쪽 출입구로 강당으로 돌아감
     { x: 0, y: 6, width: 1, height: 3, to: 'auditorium', spawn: { col: 3, row: 4 } },
   ],
 };

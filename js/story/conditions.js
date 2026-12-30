@@ -5,6 +5,8 @@
 //   applied: true / false  이미 동아리에 지원했으면(합격이든 불합격이든) / 아직 지원하지 않았으면
 //   route: 'rejected'      해당 스토리 루트이면 ('club' 동아리 루트 / 'rejected' 탈락 루트)
 //   quest: { id: 'midterm', state: 'active' }  퀘스트가 그 상태이면 (locked / active / completed)
+//   record: { key: 'festival', exists: false }  저장된 스토리 기록(records)이 있으면(true) / 없으면(false)
+//   record: { key: 'helped_chanhwan', value: false }  저장된 기록의 값이 그 값과 같으면 (exists와 value 중 하나만 써도 됨)
 export function matchesCondition(when, playerData, quests = null) {
   if (!when) return true;
 
@@ -13,9 +15,10 @@ export function matchesCondition(when, playerData, quests = null) {
   if (when.applied !== undefined && (playerData.appliedClub !== null) !== when.applied) return false;
   if (when.route !== undefined && playerData.route !== when.route) return false;
   if (when.quest !== undefined && quests?.getState(when.quest.id) !== when.quest.state) return false;
-  return true;
-  // record: { key: 'festival', exists: false } -> 저장된 스토리 기록이 있는지/없는지
-  if (when.record !== undefined && (playerData.records[when.record.key] !== undefined) !== when.record.exists) {
-  return false;
+  if (when.record !== undefined) {
+    const recorded = playerData.records[when.record.key];
+    if (when.record.exists !== undefined && (recorded !== undefined) !== when.record.exists) return false;
+    if (when.record.value !== undefined && recorded !== when.record.value) return false;
   }
+  return true;
 }

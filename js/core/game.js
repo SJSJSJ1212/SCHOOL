@@ -15,6 +15,8 @@ import { DialogueBox } from '../ui/dialogueBox.js';
 import { QuestHud } from '../ui/questHud.js';
 import { PlayerNameHud } from '../ui/playerNameHud.js';
 import { ScreenOverlay } from '../ui/screenOverlay.js';
+import { MiniGameManager } from '../minigame/miniGameManager.js';
+import { miniGames } from '../minigame/index.js';
 import { maps, startMapId } from '../data/maps.js';
 import { characters } from '../data/characters.js';
 import { dialogues } from '../data/dialogues.js';
@@ -33,7 +35,7 @@ const CUTSCENE_SKIP_KEY = 'Escape';
 // 이미 면접을 마친(합격/불합격) 저장인데 저장된 위치가 없을 때 시작하는 맵
 const RESUME_MAP_ID = 'auditorium';
 
-// [추가] 자유롭게 움직이는 동안 위치를 저장하는 간격(초)
+// 자유롭게 움직이는 동안 위치를 저장하는 간격(초)
 const LOCATION_SAVE_INTERVAL = 2;
 
 export class Game {
@@ -54,19 +56,19 @@ export class Game {
     // 이미 면접을 마친(합격/불합격) 저장이면 시작 컷신은 건너뛰고 이어서 시작
     const hasFinishedInterview = this.playerData.route !== null;
 
-    // [추가] 저장된 위치로 이어서 시작할 수 있으면 그 위치 (맵이 없어졌으면 무시)
+    // 저장된 위치로 이어서 시작할 수 있으면 그 위치 (맵이 없어졌으면 무시)
     const savedLocation =
       hasFinishedInterview && this.playerData.location && maps[this.playerData.location.mapId]
         ? this.playerData.location
         : null;
     const firstMapId = hasFinishedInterview ? (savedLocation?.mapId ?? RESUME_MAP_ID) : startMapId;
-    this.currentMapId = firstMapId; // [추가] 지금 있는 맵 id (위치 저장에 사용)
-    this.locationSaveTimer = 0; // [추가]
+    this.currentMapId = firstMapId; // 지금 있는 맵 id (위치 저장에 사용)
+    this.locationSaveTimer = 0;
 
     // 이벤트 버스: 시스템끼리 이벤트로 소통 (퀘스트는 맵 로드보다 먼저 만들어야 함)
     this.events = new EventBus();
     this.events.on('mapEntered', (data) => {
-      if (data?.mapId) this.currentMapId = data.mapId; // [추가]
+      if (data?.mapId) this.currentMapId = data.mapId;
     });
     this.quests = new QuestManager(quests, this.events);
     this.inventory = new Inventory(this.events);
@@ -83,7 +85,7 @@ export class Game {
     // 시작 맵으로 불러옴 (이어하기면 저장된 맵, 없으면 강당 / 새 게임이면 시작 맵)
     this.scene = new SceneManager(new MapLoader(maps, characters), this.events);
     this.scene.load(firstMapId, null, this.player);
-    // [추가] 저장된 위치가 있으면 플레이어를 그 자리로 옮김
+    // 저장된 위치가 있으면 플레이어를 그 자리로 옮김
     if (savedLocation) {
       this.player.x = savedLocation.x;
       this.player.y = savedLocation.y;
@@ -96,6 +98,9 @@ export class Game {
       playerName: this.playerData.name,
     }));
 
+    // 미니게임: 컷신의 miniGame 동작이 시작하고, 실행 중에는 Game이 이 매니저만 갱신함
+    this.minigames = new MiniGameManager(miniGames);
+
     // 오브젝트의 interact()와 컷신 Action이 함께 쓰는 시스템 모음
     this.systems = {
       player: this.player,
@@ -107,12 +112,13 @@ export class Game {
       playerData: this.playerData,
       saveManager: this.saveManager,
       overlay: this.overlay,
+      minigames: this.minigames,
       events: this.events,
     };
     this.interaction = new PlayerInteractionManager(this.systems);
     this.cutscene = new CutsceneManager(this.systems, cutscenes);
 
-    // [추가] 컷신이 끝나면 그 자리를 저장하고, 창을 닫거나 새로고침할 때도 저장
+    // 컷신이 끝나면 그 자리를 저장하고, 창을 닫거나 새로고침할 때도 저장
     this.events.on('cutsceneEnded', () => this.saveLocation());
     window.addEventListener('pagehide', () => {
       if (!this.cutscene.isPlaying() && !this.dialogue.isActive) this.saveLocation();
@@ -132,7 +138,7 @@ export class Game {
     this.saveManager.savePlayer(this.playerData);
   }
 
-  // [추가] 지금 맵과 플레이어 위치를 저장 (면접을 마친 뒤부터, 이어하기에서 사용)
+  // 지금 맵과 플레이어 위치를 저장 (면접을 마친 뒤부터, 이어하기에서 사용)
   saveLocation() {
     if (this.playerData.route === null) return;
 
@@ -144,7 +150,7 @@ export class Game {
     this.saveManager.savePlayer(this.playerData);
   }
 
-  // [추가] 컷신 중에는 저장된 위치를 지움: 컷신 도중에 종료했을 때 중간 상태로 이어지지 않게 함
+  // 컷신 중에는 저장된 위치를 지움: 컷신 도중에 종료했을 때 중간 상태로 이어지지 않게 함
   // (위치가 없으면 이어하기 때 강당에서 시작)
   clearSavedLocation() {
     if (this.playerData.location === null) return;
@@ -153,7 +159,7 @@ export class Game {
     this.saveManager.savePlayer(this.playerData);
   }
 
-  // [추가] 위치 저장 관리: 컷신 중에는 지우고, 대화 중이 아닌 자유 이동 중에만 주기적으로 저장
+  // 위치 저장 관리: 컷신 중에는 지우고, 대화 중이 아닌 자유 이동 중에만 주기적으로 저장
   updateLocationSave(deltaTime, dialogueActive) {
     if (this.cutscene.isPlaying()) {
       this.clearSavedLocation();
@@ -189,6 +195,13 @@ export class Game {
     this.elapsedTime += deltaTime;
     this.nameHud.update(); // 화면 왼쪽 위 이름 표시를 현재 이름에 맞춤
 
+    // 미니게임 중에는 월드/대화/컷신 대신 미니게임만 진행 (컷신은 미니게임이 끝날 때까지 기다림)
+    if (this.minigames.isActive) {
+      this.minigames.update(deltaTime, this.input);
+      this.input.endFrame();
+      return;
+    }
+
     if (this.cutscene.isPlaying() && this.input.wasPressed(CUTSCENE_SKIP_KEY)) {
       this.cutscene.skip();
     }
@@ -206,7 +219,7 @@ export class Game {
       this.updateExploration(deltaTime);
     }
 
-    this.updateLocationSave(deltaTime, dialogueWasActive); // [추가]
+    this.updateLocationSave(deltaTime, dialogueWasActive);
 
     this.input.endFrame();
   }
@@ -230,7 +243,17 @@ export class Game {
   // 탐험 상태: 이동, 맵 전환, 상호작용, 카메라
   updateExploration(deltaTime) {
     this.player.update(deltaTime, this.input, this.scene.map, this.scene.obstacles);
-    const changedScene = this.scene.checkExits(this.player);
+
+    // 서성이는 NPC처럼 스스로 움직이는 오브젝트 갱신
+    for (const object of this.scene.interactables) {
+      object.update?.(deltaTime, this.scene.map, this.scene.obstacles, this.player);
+    }
+
+    // 출입구에 조건(when)이 있을 수 있어서 플레이어 상태와 퀘스트를 함께 넘김
+    const changedScene = this.scene.checkExits(this.player, {
+      playerData: this.playerData,
+      quests: this.quests,
+    });
 
     if (changedScene) {
       this.interaction.clear();
@@ -259,6 +282,8 @@ export class Game {
     this.player.render(ctx);
     this.interaction.renderHint(ctx);
     ctx.restore();
+
+    this.minigames.render(ctx, SCREEN_WIDTH, SCREEN_HEIGHT); // 미니게임 중이면 화면 위에 그림
 
     // 화면 고정 정보(임시 디버그): 카메라의 영향을 받지 않음, 왼쪽 위는 이름/퀘스트 UI가 쓰므로 오른쪽 위에 표시
     const fps = this.deltaTime > 0 ? Math.round(1 / this.deltaTime) : 0;

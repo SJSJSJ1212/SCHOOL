@@ -1,4 +1,6 @@
 // 현재 맵과 맵 전환을 관리 (맵 만들기는 MapLoader가 담당)
+import { matchesCondition } from '../story/conditions.js';
+
 export class SceneManager {
   // events: 맵에 들어갔을 때 알릴 이벤트 버스 (없어도 동작)
   constructor(mapLoader, events = null) {
@@ -35,7 +37,9 @@ export class SceneManager {
   }
 
   // 플레이어 중심이 출입구에 들어갔으면 맵을 전환하고 true 반환
-  checkExits(player) {
+  // state: { playerData, quests } - 출입구에 when 조건이 있으면 확인에 사용
+  //   (같은 자리에 출입구를 여러 개 두고 조건에 맞는 첫 번째로 이동: 스토리 진행에 따라 목적지가 바뀜)
+  checkExits(player, state = {}) {
     const size = this.map.tileSize;
     const col = (player.x + player.width / 2) / size;
     const row = (player.y + player.height / 2) / size;
@@ -43,7 +47,8 @@ export class SceneManager {
     const exit = this.exits.find(
       (area) =>
         col >= area.x && col < area.x + area.width &&
-        row >= area.y && row < area.y + area.height
+        row >= area.y && row < area.y + area.height &&
+        matchesCondition(area.when, state.playerData, state.quests)
     );
     if (!exit) return false;
 

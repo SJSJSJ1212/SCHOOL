@@ -11,6 +11,12 @@ export const characters = {
   friend_seongju: { id: 'friend_seongju', name: '성주', dialogueId: 'seongju_club_intro', color: '#f0abfc' },
   teacher_kim: { id: 'teacher_kim', name: '구익쌤', dialogueId: 'kim_intro', color: '#34d399' },
 
+  // 축제 준비 중인 학생들 (이름 없는 엑스트라)
+  student_a: { id: 'student_a', name: '학생', dialogueId: 'festival_student_a', color: '#94a3b8' },
+  student_b: { id: 'student_b', name: '학생', dialogueId: 'festival_student_b', color: '#7dd3fc' },
+  student_c: { id: 'student_c', name: '학생', dialogueId: 'festival_student_c', color: '#fda4af' },
+  student_d: { id: 'student_d', name: '학생', dialogueId: 'festival_student_d', color: '#bef264' },
+
   // 동아리장 (강당)
   club_hanryuae_leader: { id: 'club_hanryuae_leader', name: '한류애 동아리장', dialogueId: 'hanryuae_chat', color: '#dc2626' },
   club_escoffier_leader: { id: 'club_escoffier_leader', name: '에스코피에 동아리장', dialogueId: 'escoffier_chat', color: '#a78bfa' },

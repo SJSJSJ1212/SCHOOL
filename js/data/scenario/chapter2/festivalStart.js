@@ -1,9 +1,9 @@
 // 챕터 2 - 1학년 2학기 <축제 시즌>: 축제 준비 시작
-// 흐름: 중간고사 성적 발표 -> 챕터 전환 연출 -> 가입한 동아리실 -> 메인 캐릭터의 고민 -> 선택(도와준다 / 거절)
-//       -> 선택 기록 저장 -> 축제 준비 퀘스트 시작
+// 흐름: 중간고사 성적 발표 -> "5개월 후..." -> "1학년 - 2학기" -> 자신이 가입한 동아리실 -> 메인 캐릭터와 대화
+//       -> 선택: 친구를 도와준다(축제 준비 퀘스트 시작) / 거절한다(퀘스트 없음)
 // 선택 기록 (records): helped_chanhwan / helped_boseong / helped_seongju = true 또는 false
-//   앞으로 엔딩과 후속 이벤트에서 사용 (조건에서는 record로 확인)
-// 이번 단계는 퀘스트 시작까지만 구현 (축제 준비 내용은 다음 작업)
+// chapter2Opening은 중간고사 컷신(chapter1/midterm.js)의 마지막에 이어서 재생됨
+// 축제 준비 퀘스트의 진행(미니게임)은 festivalPrep.js에 있음
 import { showChapterTransition, clubBranch } from '../../cutsceneParts.js';
 
 export const dialogues = {
@@ -95,17 +95,16 @@ function festivalCutscenes(club, clubMap, recordKey) {
       { type: 'wait', duration: 0.5 },
       { type: 'dialogue', dialogueId: `festival_intro_${club}` },
     ],
-    // 도와줌: 기록 true -> 축제 준비 퀘스트 시작
+    // 도와줌: 기록 true -> 축제 준비 퀘스트 시작 (이후는 맵 A 축제 버전에서 진행)
     [`festival_help_${club}`]: [
       { type: 'dialogue', dialogueId: `festival_reply_help_${club}` },
       { type: 'setRecord', key: recordKey, value: true },
       { type: 'questStart', questId: `festival_${club}` },
     ],
-    // 거절: 기록 false -> 축제 준비 퀘스트 시작 (퀘스트는 선택과 관계없이 시작됨)
+    // 거절: 기록 false만 남김 (퀘스트는 발생하지 않음)
     [`festival_refuse_${club}`]: [
       { type: 'dialogue', dialogueId: `festival_reply_refuse_${club}` },
       { type: 'setRecord', key: recordKey, value: false },
-      { type: 'questStart', questId: `festival_${club}` },
     ],
   };
 }
@@ -119,21 +118,21 @@ export const cutscenes = {
   ...festivalCutscenes('neulpum', 'club_neulpum', 'helped_seongju'),
 };
 
-// 동아리별 메인 퀘스트: 선택 직후 시작됨 (축제 준비 내용과 완료 조건은 다음 작업에서 추가)
+// 동아리별 메인 퀘스트: 도와주기를 고르면 시작되고, 축제 준비 미니게임(festivalPrep.js)을 성공하면 완료됨
 export const quests = {
   festival_hanryuae: {
     title: '축제 준비 (한류애)',
-    objective: '축제 준비를 하자.',
+    objective: '찬환과 함께 약과를 만들자.',
     type: 'main',
   },
   festival_escoffier: {
     title: '축제 준비 (에스코피에)',
-    objective: '축제 준비를 하자.',
+    objective: '보성과 함께 알리오 올리오를 만들자.',
     type: 'main',
   },
   festival_neulpum: {
     title: '축제 준비 (늘픔)',
-    objective: '축제 준비를 하자.',
+    objective: '성주를 도와 붕어를 잡아오자.',
     type: 'main',
   },
 };

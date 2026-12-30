@@ -11,7 +11,8 @@ import { JoinClubAction, RejectClubAction } from './clubActions.js';
 import { SetRecordAction } from './recordAction.js';
 import { FadeOutAction, FadeInAction, ShowTitleAction } from './screenActions.js';
 import { BranchAction } from './branchAction.js';
-
+import { MiniGameAction } from './miniGameAction.js';
+import { GiveItemAction } from './itemAction.js';
 
 export const actionTypes = {
   dialogue: DialogueAction,
@@ -30,6 +31,6 @@ export const actionTypes = {
   fadeIn: FadeInAction,
   showTitle: ShowTitleAction,
   branch: BranchAction,
+  miniGame: MiniGameAction,
+  giveItem: GiveItemAction,
 };
-
-
