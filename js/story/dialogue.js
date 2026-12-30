@@ -25,6 +25,10 @@ export class DialogueManager {
       this.setSelection(index);
       this.clicked = true;
     };
+    // 선택지가 있을 때는 선택지를 직접 골라야 하므로 대화창 탭은 무시
+    this.box.onAdvance = () => {
+      if (this.choices.length === 0) this.clicked = true;
+    };
   }
 
   get isActive() {
@@ -52,7 +56,7 @@ export class DialogueManager {
       input.wasPressed('NumpadEnter');
 
     if (this.choices.length === 0) {
-      if (isConfirmPressed) this.next();
+      if (isConfirmPressed || this.clicked) this.next();
       return null;
     }
 

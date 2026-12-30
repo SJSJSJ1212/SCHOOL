@@ -1,11 +1,13 @@
 // 알리오 올리오 만들기: 움직이는 게이지가 초록 구간에 있을 때 Space
 // options로 단계/난이도/제한 시간을 바꿀 수 있음 (요리대회 미니게임이 이 클래스를 상속해서 설정만 바꿈)
+import { controlText } from '../core/controlMode.js';
 import { MiniGame, drawPanel, drawStatus, drawResult } from './miniGame.js';
 import { COLORS, fillRound } from '../ui/theme.js';
 
 const DEFAULTS = {
   title: '알리오 올리오 만들기',
   hint: '초록 구간에서 Space를 누르세요',
+  touchHint: '초록 구간에서 버튼을 누르세요', // 모바일 안내
   stages: ['면 삶기', '마늘 볶기', '소스 섞기'], // 단계 이름 (개수 = 성공해야 하는 횟수)
   maxMistakes: 2, // 이보다 많이 틀리면 실패
   zoneHalfWidth: 0.1, // 초록 구간 크기 (게이지 전체가 1)
@@ -75,8 +77,8 @@ export class AglioGame extends MiniGame {
   }
 
   render(ctx, width, height) {
-    const { title, hint, stages, maxMistakes, zoneHalfWidth } = this.config;
-    drawPanel(ctx, width, height, title, hint);
+    const { title, hint, touchHint, stages, maxMistakes, zoneHalfWidth } = this.config;
+    drawPanel(ctx, width, height, title, controlText(hint, touchHint));
 
     const stageName = stages[Math.min(this.stage, stages.length - 1)];
     drawStatus(ctx, width, `${stageName} (${Math.min(this.stage + 1, stages.length)}/${stages.length})   실수 ${this.mistakes} / ${maxMistakes}`);

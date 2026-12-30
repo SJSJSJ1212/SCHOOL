@@ -1,4 +1,4 @@
-// 설정 창: BGM / 효과음 볼륨, 전체화면, UI 크기 (타이틀 화면과 ESC 메뉴에서 함께 사용)
+// 설정 창: 조작 방식, BGM / 효과음 볼륨, 전체화면, UI 크기 (타이틀 화면과 ESC 메뉴에서 함께 사용)
 import { Modal, createElement } from './modal.js';
 
 const UI_SIZES = [
@@ -69,6 +69,13 @@ async function setFullscreen(on) {
 export async function openSettings(container, settings) {
   const modal = new Modal(container, '설정');
 
+  const control = createSegment(
+    [{ value: 'mobile', label: '모바일' }, { value: 'pc', label: '컴퓨터' }],
+    () => settings.get('control'),
+    (value) => settings.set('control', value)
+  );
+  addRow(modal.panel, '조작', control.segment);
+
   addRow(modal.panel, 'BGM 볼륨', ...createSlider(settings, 'bgm', 'BGM 볼륨'));
   addRow(modal.panel, '효과음 볼륨', ...createSlider(settings, 'sfx', '효과음 볼륨'));
 
@@ -77,7 +84,8 @@ export async function openSettings(container, settings) {
     () => document.fullscreenElement !== null,
     setFullscreen
   );
-  addRow(modal.panel, '화면', fullscreen.segment);
+  // 아이폰처럼 전체화면을 지원하지 않는 브라우저에서는 보여 주지 않음
+  if (document.fullscreenEnabled) addRow(modal.panel, '화면', fullscreen.segment);
 
   const uiSize = createSegment(UI_SIZES, () => settings.get('uiSize'), (value) => settings.set('uiSize', value));
   addRow(modal.panel, 'UI 크기', uiSize.segment);

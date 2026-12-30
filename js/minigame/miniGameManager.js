@@ -37,6 +37,11 @@ export class MiniGameManager {
     }
   }
 
+  // 화면을 직접 탭함 (모바일)
+  tap(x, y) {
+    this.active?.tap(x, y);
+  }
+
   // 결과를 전달하지 않고 중단 (컷신을 건너뛸 때 등)
   cancel() {
     this.active = null;

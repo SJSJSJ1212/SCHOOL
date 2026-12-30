@@ -3,6 +3,7 @@
 //  render(ctx, w, h)  화면에 그림 (w, h: 화면 크기)
 // end()를 부르면 잠깐 결과를 보여 준 뒤 finished = true 가 되고, 결과는 success에 담김
 import { COLORS, font, drawGlass } from '../ui/theme.js';
+import { isMobile } from '../core/controlMode.js';
 import { audio } from '../audio/audioManager.js';
 
 const RESULT_SECONDS = 0.9;
@@ -13,6 +14,10 @@ export class MiniGame {
     this.success = false;
     this.result = null; // 결과가 정해졌는지 (null이면 진행 중)
     this.resultTimer = 0;
+
+    // 모바일 조작 (필요한 미니게임만 바꿈)
+    this.touchActionLabel = '누르기'; // 상호작용 버튼의 글자 (Space로 처리됨)
+    this.touchKeys = null; // 버튼이 여러 개 필요하면 [{ label, code }]
   }
 
   // 결과를 정함 (이미 정해졌으면 무시)
@@ -37,6 +42,9 @@ export class MiniGame {
 
   update(deltaTime, input) {}
 
+  // 화면을 직접 탭함 (x, y: render()와 같은 좌표)
+  tap(x, y) {}
+
   render(ctx, width, height) {}
 }
 
@@ -53,7 +61,7 @@ export function drawPanel(ctx, width, height, title, hint) {
   ctx.fillText(title, width / 2, 60);
 
   ctx.fillStyle = COLORS.inkSoft;
-  ctx.font = font(14);
+  ctx.font = font(isMobile() ? 18 : 14); // 휴대폰에서는 화면이 작으므로 크게
   ctx.fillText(hint, width / 2, height - 36);
 }
 

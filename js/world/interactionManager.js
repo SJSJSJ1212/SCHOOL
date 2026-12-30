@@ -1,4 +1,5 @@
 // 플레이어 근처의 상호작용 대상을 찾고, E를 누르면 interact()를 호출
+import { controlText } from '../core/controlMode.js';
 import { COLORS, font, drawGlass, fillRound } from '../ui/theme.js';
 
 export class PlayerInteractionManager {
@@ -68,7 +69,7 @@ export class PlayerInteractionManager {
     ctx.textAlign = 'center';
     ctx.fillStyle = '#ffffff';
     ctx.font = font(11, 700);
-    ctx.fillText('E', x + 6 + keySize / 2, y + boxHeight / 2 + 0.5);
+    ctx.fillText(controlText('E', '!'), x + 6 + keySize / 2, y + boxHeight / 2 + 0.5);
 
     ctx.textAlign = 'left';
     ctx.fillStyle = COLORS.ink;
