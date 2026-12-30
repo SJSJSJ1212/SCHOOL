@@ -14,6 +14,8 @@ export const characters = {
 
   // 3학년 6반 친구들 (졸업식)
   friend_minseo: { id: 'friend_minseo', name: '민서', dialogueId: 'grad_talk_friend_minseo', color: '#67e8f9', sprite: 'char_friend_minseo.png' },
+  // 민채: 1학년 첫날 교실 구석과 졸업식에 등장
+  friend_minchae: { id: 'friend_minchae', name: '민채', dialogueId: 'minchae_classroom_chat', color: '#a78bfa', sprite: 'char_friend_minchae.png' },
   friend_juyong: { id: 'friend_juyong', name: '주용', dialogueId: 'grad_talk_friend_juyong', color: '#c4b5fd', sprite: 'char_friend_juyong.png' },
   friend_gwangbin: { id: 'friend_gwangbin', name: '광빈', dialogueId: 'grad_talk_friend_gwangbin', color: '#fdba74', sprite: 'char_friend_gwangbin.png' },
 

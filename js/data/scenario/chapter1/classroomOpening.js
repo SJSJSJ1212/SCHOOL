@@ -36,6 +36,9 @@ export const dialogues = {
     ...say('성주', '3년간 잘 지내던가 해보자.'),
   ],
 
+  // 교실 구석의 민채 (퀘스트와 관계없는 대화)
+  minchae_classroom_chat: say('민채', '병약해보인다고? 한대맞을래?'),
+
   // 모두 만난 뒤 구익쌤의 안내
   kim_announce: say('구익쌤', '얘들아!', '이제 동아리 설명회를 시작하겠다.', '모두 강당으로 이동하자.'),
 };
@@ -59,6 +62,8 @@ const walkOutTogether = [
   ...npcWalk('friend_boseong', OUT),
   focusNpc('friend_seongju'),
   ...npcWalk('friend_seongju', OUT),
+  focusNpc('friend_minchae'),
+  ...npcWalk('friend_minchae', { col: 1, row: 3 }, { col: 1, row: 7 }, OUT),
   { type: 'cameraFocus', target: 'player' },
   { type: 'movePlayer', to: { col: 7, row: 7 }, speed: WALK_SPEED, first: 'x' },
   { type: 'movePlayer', to: OUT, speed: WALK_SPEED },

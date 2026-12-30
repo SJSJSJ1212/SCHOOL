@@ -35,5 +35,7 @@ export const mapAFestivalDay = {
     })),
     // 구익쌤은 축제 준비 때는 없고 당일에만 나옴
     { id: 'teacher_kim', col: 20, row: 13, dialogueId: 'festival_day_kim' },
+    // 민채: 늘픔 부스 오른쪽에 서 있음
+    { id: 'friend_minchae', col: 37, row: 5, dialogueId: 'festival_day_minchae', wander: false },
   ],
 };

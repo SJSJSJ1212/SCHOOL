@@ -10,7 +10,7 @@ from PIL import Image, ImageOps
 
 SPRITES = Path(__file__).resolve().parent.parent / 'assets' / 'sprites'
 W, H, X0 = 32, 48, 6   # 프레임 크기, 그림이 시작되는 x
-HD_HEADS = {'friend_seongju': 'seongju_head.png'}   # 머리만 고해상도로 그리는 캐릭터
+HD_HEADS = {'friend_seongju': 'seongju_head.png', 'friend_minchae': 'minchae_head.png'}   # 머리만 고해상도로 그리는 캐릭터
 TOP = 8                # 높은 모자를 위한 위쪽 여유 (쓰지 않으면 잘라 냄)
 
 # 주인공 시트에 쓰인 색 -> 부위 글자
@@ -118,6 +118,7 @@ CHARACTERS = {
     'friend_seongju': dict(hair=('bowl', '2c2f45'), glasses='5b6480', vest='a27fb8'),
     'friend_minji': dict(hair=('shortbob', '7a4630'), tie=('e8607f', 'f5a3b5'), accent='f2a33c', skirt=True),
     'friend_minseo': dict(hair=('shoulder', '2e2b3a'), tie=('3fa7b5', '8fdbe2'), accent='6fd0d8', skirt=True),
+    'friend_minchae': dict(hair=('short', '25222c'), skin='fde0d2', skirt=True),
     'friend_juyong': dict(hair=('slick', '4a4450'), top='7f6fae', vest='7f6fae', sleeve='eee9e2'),
     'friend_gwangbin': dict(hair=('messy', '58402f'), top='c9793f', vest='d98d50', shirt='e8a874', tie=('f4efe8', 'd98d50'), eyes='closed'),
     'teacher_kim': dict(hair=('slick', '3d3b3f'), glasses='4b4f5c', top='3b4a63', bottom='3b4a63', vest='f1ede6', tie=('2f8f68', '2f8f68')),
@@ -359,11 +360,11 @@ HD_EXTRA = 12          # 머리카락이 올라갈 위쪽 여유 (원본 px)
 def add_hd_head(sheet, heads_file):
     """몸은 도트 그대로 두고 머리만 고해상도 그림으로 바꾼 시트를 만든다.
 
-    heads_file: 정면, 뒷면, 왼쪽 옆면이 가로로 놓인 그림 (seongju_head.svg를 투명 배경 PNG로 저장한 것)
+    heads_file: 정면, 뒷면, 왼쪽 옆면이 가로로 놓인 그림 (같은 이름의 svg를 투명 배경 PNG로 저장한 것)
     """
     heads = Image.open(Path(__file__).resolve().parent / heads_file).convert('RGBA')
     width = heads.width // 3
-    views = [heads.crop((i * width, 0, (i + 1) * width, heads.height)).resize((24 * HD, 26 * HD), Image.LANCZOS)
+    views = [heads.crop((i * width, 0, (i + 1) * width, heads.height)).resize((24 * HD, 24 * HD * heads.height // width), Image.LANCZOS)
              for i in range(3)]
     views.append(ImageOps.mirror(views[2]))
     necks = [(13, 19), (13, 19), (13, 18), (14, 19)]   # 방향별 목의 좌우 x

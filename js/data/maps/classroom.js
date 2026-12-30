@@ -61,6 +61,8 @@ export const classroom = {
         { when: { quest: { id: 'midterm', state: 'active' } }, dialogueId: 'seongju_study_offer' },
       ],
     },
+    // 민채: 교실 왼쪽 위 구석을 돌아다님
+    { id: 'friend_minchae', col: 2, row: 3, wander: { range: 2, interval: 1.8 } },
   ],
   exits: [
     // 맵 B로 가는 출구: 중간고사가 진행 중일 때(시험 이벤트)만 막음 (시작 전 / 완료 후에는 열림)

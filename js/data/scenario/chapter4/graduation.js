@@ -15,6 +15,7 @@ const say = (speaker, ...texts) => texts.map((text) => ({ speaker, text }));
 const GRADUATES = [
   { id: 'friend_gwangbin', name: '광빈' },
   { id: 'friend_minseo', name: '민서' },
+  { id: 'friend_minchae', name: '민채' },
   { id: 'friend_boseong', name: '보성', words: 'boseong' },
   { id: 'friend_seongju', name: '성주', words: 'seongju' },
   { id: 'friend_juyong', name: '주용' },
@@ -59,6 +60,7 @@ export const dialogues = {
   // ----- 그 밖의 친구들 (선택과 관계없이 같은 한마디) -----
   grad_line_friend_gwangbin: say('광빈', '맨날 졸기만 했는데 벌써 졸업이네. 깨워 줘서 고마웠어.'),
   grad_line_friend_minseo: say('민서', '너랑 같은 반이라 재밌었어. 졸업해도 지각하지 마!'),
+  grad_line_friend_minchae: say('민채', '아 졸업식날에도 피어싱을 잡네...ㅋ'),
   grad_line_friend_juyong: say('주용', '3년 동안 고마웠다. 나중에 네 가게 생기면 꼭 불러라.'),
   grad_line_friend_minji: say('희정', '그동안 고생 많았어. 우리 꼭 다시 모이자!'),
 
@@ -87,6 +89,7 @@ export const dialogues = {
   grad_kim_talk: say('구익쌤', '자, 모두 자리에 앉아 주세요.'),
   grad_talk_friend_gwangbin: say('광빈', '졸업이라니, 실감이 안 나.'),
   grad_talk_friend_minseo: say('민서', '다 같이 졸업해서 다행이야.'),
+  grad_talk_friend_minchae: say('민채', '아 졸업식날에도 피어싱을 잡네...ㅋ'),
   grad_talk_friend_boseong: say('보성', '눈물 참는 중...'),
   grad_talk_friend_seongju: say('성주', '빨리 끝나면 좋겠는데... 아니, 천천히 끝나도 괜찮다.'),
   grad_talk_friend_juyong: say('주용', '3년이 순식간이었네.'),

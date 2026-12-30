@@ -36,6 +36,7 @@ export const dialogues = {
   // ----- 그 밖의 인물 -----
   festival_day_taehun: say('태훈', '이 부스 저 부스 다 먹어 보는 중이다! 너도 다 돌아봤나?'),
   festival_day_kim: say('구익쌤', '축제를 즐기고 있니? 부스를 전부 돌아보렴.'),
+  festival_day_minchae: say('민채', '아니 메이드복을 나보고 왜 입으라는거야....'),
   festival_day_student_a: say('학생', '축제 분위기 정말 좋다!'),
   festival_day_student_b: say('학생', '약과 먹으러 가야지!'),
   festival_day_student_c: say('학생', '알리오 올리오 줄이 엄청 길어.'),

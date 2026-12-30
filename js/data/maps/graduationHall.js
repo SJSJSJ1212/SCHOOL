@@ -16,16 +16,16 @@ export const classSeats = {
   friend_chanhwan: 15,
   friend_taehun: 17,
   friend_minji: 19,
+  friend_minchae: 21,
 };
 export const PLAYER_SEAT_COL = 11;
 export const SEAT_ROW = BACK_ROW;
 
-// 엑스트라 학생: 앞 두 줄 20명 + 맨 뒷줄 끝 1명
+// 엑스트라 학생: 앞 두 줄 20명
 const extras = [];
 for (const row of [8, 10]) {
   for (const col of SEAT_COLS) extras.push({ id: 'student_seat', col, row });
 }
-extras.push({ id: 'student_seat', col: 21, row: BACK_ROW });
 
 const stageRow = '.'.repeat(6) + '='.repeat(12) + '.'.repeat(6);
 
