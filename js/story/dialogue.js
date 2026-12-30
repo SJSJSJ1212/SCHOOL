@@ -1,5 +1,6 @@
 // 대화 상태 관리: 현재 대사와 선택지
 import { formatText } from './textFormat.js';
+import { audio } from '../audio/audioManager.js';
 
 const MAX_CHOICES = 4;
 
@@ -100,17 +101,24 @@ export class DialogueManager {
     // 결과: 어느 대화에서 무엇을 골랐는지 (choice: 선택지 원본 데이터)
     const result = { dialogueId: this.dialogueId, value: choice.value, choice };
 
+    audio.playSe('choice');
     if (choice.next) {
       this.end();
       this.start(choice.next);
     } else {
-      this.next();
+      this.advance();
     }
 
     return result;
   }
 
+  // 대사 넘기기 (소리가 남)
   next() {
+    audio.playSe('dialogue_next');
+    this.advance();
+  }
+
+  advance() {
     this.index += 1;
 
     if (this.index >= this.lines.length) {

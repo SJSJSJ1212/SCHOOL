@@ -1,5 +1,6 @@
 // 현재 맵과 맵 전환을 관리 (맵 만들기는 MapLoader가 담당)
 import { matchesCondition } from '../story/conditions.js';
+import { audio } from '../audio/audioManager.js';
 
 export class SceneManager {
   // events: 맵에 들어갔을 때 알릴 이벤트 버스 (없어도 동작)
@@ -56,7 +57,9 @@ export class SceneManager {
     );
     if (!exit) return false;
 
-    return this.load(exit.to, exit.spawn, player);
+    const moved = this.load(exit.to, exit.spawn, player);
+    if (moved) audio.playSe('door');
+    return moved;
   }
 
   // 사용할 수 있는 출입구만 표시 (막힌 출입구는 그리지 않음)

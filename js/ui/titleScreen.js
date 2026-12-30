@@ -3,6 +3,7 @@
 import { Notice } from './notice.js';
 import { openSettings } from './settingsPanel.js';
 import { openCredits } from './creditsPanel.js';
+import { audio } from '../audio/audioManager.js';
 
 const MENU_ITEMS = [
   { id: 'new', label: '시작하기' },
@@ -158,6 +159,7 @@ export class TitleScreen {
     } else if (DOWN_KEYS.includes(event.key)) {
       this.index = (this.index + 1) % this.items.length;
     } else if (CONFIRM_KEYS.includes(event.key)) {
+      audio.playSe('click');
       this.activate(this.index);
     } else {
       return;

@@ -19,6 +19,9 @@ import { PlayerNameHud } from '../ui/playerNameHud.js';
 import { PauseMenu } from '../ui/pauseMenu.js';
 import { Notice } from '../ui/notice.js';
 import { ScreenOverlay } from '../ui/screenOverlay.js';
+import { audio } from '../audio/audioManager.js';
+import { BgmDirector } from '../audio/bgmDirector.js';
+import { connectSeEvents } from '../audio/seEvents.js';
 import { MiniGameManager } from '../minigame/miniGameManager.js';
 import { miniGames } from '../minigame/index.js';
 import { maps, startMapId } from '../data/maps.js';
@@ -85,6 +88,9 @@ export class Game {
       if (data?.mapId) this.currentMapId = data.mapId;
     });
     this.quests = new QuestManager(quests, this.events);
+    // 소리: 맵과 퀘스트에 맞는 BGM을 고르고(맵 로드보다 먼저 만들어야 첫 맵의 BGM이 정해짐), 사건마다 효과음을 연결
+    this.bgm = new BgmDirector(this.events, () => ({ playerData: this.playerData, quests: this.quests }));
+    connectSeEvents(this.events, () => this.cutscene?.skipping === true);
     this.inventory = new Inventory(this.events);
     this.progress = new ProgressManager(this.events);
     this.questHud = new QuestHud(canvas.parentElement, this.events, () => this.playerData.records);
@@ -134,6 +140,7 @@ export class Game {
       overlay: this.overlay,
       minigames: this.minigames,
       events: this.events,
+      bgm: this.bgm,
     };
     this.interaction = new PlayerInteractionManager(this.systems);
     this.cutscene = new CutsceneManager(this.systems, cutscenes);
@@ -150,7 +157,10 @@ export class Game {
 
     // 컷신이 끝나면 그 자리를 저장하고, 창을 닫거나 새로고침할 때도 저장
     this.events.on('cutsceneEnded', () => {
-      if (this.saveLocation()) this.notice.show(SAVED_MESSAGE);
+      if (this.saveLocation()) {
+        this.notice.show(SAVED_MESSAGE);
+        audio.playSe('save');
+      }
     });
     window.addEventListener('pagehide', () => {
       if (!this.cutscene.isPlaying() && !this.dialogue.isActive) this.saveLocation();

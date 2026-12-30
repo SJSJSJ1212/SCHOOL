@@ -15,6 +15,7 @@ import { MiniGameAction } from './miniGameAction.js';
 import { GiveItemAction } from './itemAction.js';
 import { CreditsAction } from './creditsAction.js';
 import { ReturnToTitleAction } from './returnToTitleAction.js';
+import { BgmAction, SeAction } from './soundActions.js';
 
 export const actionTypes = {
   dialogue: DialogueAction,
@@ -37,4 +38,6 @@ export const actionTypes = {
   giveItem: GiveItemAction,
   credits: CreditsAction,
   returnToTitle: ReturnToTitleAction,
+  bgm: BgmAction,
+  se: SeAction,
 };

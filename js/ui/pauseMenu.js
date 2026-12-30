@@ -1,7 +1,8 @@
 // ESC 메뉴: 계속하기 / 저장하기 / 설정 / 타이틀로 / 게임 종료
 // 열려 있는 동안 Game은 멈춤. 실제 저장 방법은 Game이 정하고(save), 여기서는 화면만 담당
-import { Modal, confirmModal } from '/js/ui/modal.js';
+import { Modal, confirmModal } from './modal.js';
 import { openSettings } from './settingsPanel.js';
+import { audio } from '../audio/audioManager.js';
 
 export class PauseMenu {
   // save: 저장하고 { ok, message }를 돌려주는 함수 (실패하면 warning도), notice: 저장 알림(Notice)
@@ -31,6 +32,7 @@ export class PauseMenu {
   saveAndNotify() {
     const { ok, message } = this.save();
     this.notice.show(message, ok ? '' : 'warning');
+    if (ok) audio.playSe('save');
   }
 
   // 나가기 전에 저장을 시도하고, 저장되지 않는 상황이면 확인 창에서 알려 줌

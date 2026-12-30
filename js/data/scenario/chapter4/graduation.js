@@ -138,6 +138,9 @@ function graduateSteps({ id, words }) {
       : { type: 'dialogue', dialogueId: `grad_line_${id}` },
     // 단상에서 졸업장을 받고 퇴장
     ...walkToStage(move, besideCol),
+    // 졸업장을 받는 소리와 짧은 박수
+    { type: 'se', id: 'diploma' },
+    { type: 'se', id: 'applause', volume: 0.6, duration: 2.5 },
     { type: 'dialogue', dialogueId: 'grad_receive' },
     move({ col: EXIT_COL, row: STAGE_ROW }),
   ];
@@ -177,6 +180,9 @@ const playerSteps = [
   { type: 'dialogue', dialogueId: 'grad_call_player' },
   ...walkToStage((to) => ({ type: 'movePlayer', to, speed: WALK_SPEED }), PLAYER_SEAT_COL),
   { type: 'dialogue', dialogueId: 'grad_kim_diploma' },
+  // 주인공이 졸업장을 받을 때는 박수를 끝까지 들려 줌
+  { type: 'se', id: 'diploma' },
+  { type: 'se', id: 'applause' },
   { type: 'giveItem', itemId: 'diploma' },
   { type: 'setRecord', key: 'graduated', value: true },
   // 구익쌤의 엔딩 대사: 요리대회 -> 축제 -> 면접 -> 자격증 순서 (해당하는 것만 나옴)
@@ -219,7 +225,9 @@ const finaleSteps = [
     { cutscene: 'grad_end_title_default' },
   ] },
   { type: 'wait', duration: 0.8 },
+  { type: 'bgm', id: 'credits' }, // 졸업식과 같은 곡이면 이어서 재생됨
   { type: 'credits' },
+  { type: 'bgm', stop: true, fade: 2 }, // 크레딧이 끝나면 서서히 꺼짐
   { type: 'wait', duration: 1 },
   { type: 'showTitle', text: '플레이해주셔서 감사합니다.', duration: 3.5 },
   { type: 'wait', duration: 1 },

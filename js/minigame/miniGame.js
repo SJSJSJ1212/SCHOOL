@@ -3,6 +3,7 @@
 //  render(ctx, w, h)  화면에 그림 (w, h: 화면 크기)
 // end()를 부르면 잠깐 결과를 보여 준 뒤 finished = true 가 되고, 결과는 success에 담김
 import { COLORS, font, drawGlass } from '../ui/theme.js';
+import { audio } from '../audio/audioManager.js';
 
 const RESULT_SECONDS = 0.9;
 
@@ -19,6 +20,7 @@ export class MiniGame {
     if (this.result !== null) return;
     this.result = success;
     this.resultTimer = RESULT_SECONDS;
+    audio.playSe(success ? 'minigame_success' : 'minigame_fail');
   }
 
   // 결과를 보여 주는 중이면 true (이때는 입력을 받지 않음)

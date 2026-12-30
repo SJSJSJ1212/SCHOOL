@@ -146,6 +146,7 @@ export const cutscenes = {
     { type: 'dialogue', dialogueId: 'contest_prelim_win_talk' },
     { type: 'wait', duration: 0.5 },
     { type: 'dialogue', dialogueId: 'contest_final_announce' },
+    { type: 'bgm', id: 'contest_final' }, // 결승은 다른 곡 (이 맵을 벗어날 때까지 유지)
     finalGame,
   ],
   contest_final_win: [

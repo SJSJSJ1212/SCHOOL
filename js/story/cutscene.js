@@ -13,6 +13,7 @@ export class CutsceneManager {
     this.index = 0;
     this.current = null; // 지금 실행 중인 Action
     this.cameraTarget = null; // 컷신 중 카메라가 따라갈 대상 (null이면 플레이어)
+    this.skipping = false; // 건너뛰는 중인지 (효과음처럼 건너뛸 때 내면 안 되는 Action이 확인함)
 
     // 시작할 때 모든 컷신 데이터를 검사해서 작성 실수를 바로 알려 줌
     for (const [id, steps] of Object.entries(cutscenes)) {
@@ -61,18 +62,23 @@ export class CutsceneManager {
   skip() {
     if (!this.isPlaying()) return;
 
-    this.current.skip();
-    for (let i = this.index + 1; i < this.actions.length; i++) {
-      this.actions[i].start();
-      // 미니게임(시험, 요리대회)은 건너뛰지 않고 여기서 멈춰 직접 플레이하게 함 (건너뛰면 다음 이야기로 이어지지 않음)
-      if (this.context.minigames?.isActive) {
-        this.index = i;
-        this.current = this.actions[i];
-        return;
+    this.skipping = true;
+    try {
+      this.current.skip();
+      for (let i = this.index + 1; i < this.actions.length; i++) {
+        this.actions[i].start();
+        // 미니게임(시험, 요리대회)은 건너뛰지 않고 여기서 멈춰 직접 플레이하게 함 (건너뛰면 다음 이야기로 이어지지 않음)
+        if (this.context.minigames?.isActive) {
+          this.index = i;
+          this.current = this.actions[i];
+          return;
+        }
+        this.actions[i].skip();
       }
-      this.actions[i].skip();
+      this.finish();
+    } finally {
+      this.skipping = false;
     }
-    this.finish();
   }
 
   // 실행 중인 컷신에서 지정한 Action 바로 뒤에 새 Action들을 끼워 넣음 (branch 동작이 호출함)
