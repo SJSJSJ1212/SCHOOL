@@ -11,7 +11,7 @@ export const dialogues = {
     { speaker: '구익쌤', text: '심사는 안성재 심사위원님과 내가 맡는다.' },
     { speaker: '안성재', text: '여러분의 요리를 기대하겠습니다.' },
     { speaker: '학생', text: '으아... 너무 떨린다.' },
-    { speaker: '보성', text: '나도 손이 떨려. 예선부터 너랑 붙네.' },
+    { speaker: '보성', text: '나도 손이 떨리네. 예선부터 너랑 붙네.' },
   ],
   contest_prelim_announce: [
     { speaker: '구익쌤', text: '예선이다. 상대는 보성!' },
@@ -28,7 +28,7 @@ export const dialogues = {
   ],
   contest_final_announce: [
     { speaker: '구익쌤', text: '결승이다! 상대는 성주!' },
-    { speaker: '성주', text: '...귀찮지만, 이번엔 진심으로 해 볼게.' },
+    { speaker: '성주', text: '...귀찮지만, 이번엔 진심으로 간다.' },
     { speaker: '안성재', text: '결승은 난이도가 높습니다. 끝까지 최선을 다하세요.' },
   ],
   // 결과 발표: 뜸을 들인 뒤 우승자를 부름 (win: 플레이어 우승 / lose: 성주 우승)
@@ -46,21 +46,21 @@ export const dialogues = {
   ],
   contest_final_medal: [
     { speaker: '', text: '성주가 웃으며 다가온다.' },
-    { speaker: '성주', text: '훌륭한 Dish였어.' },
+    { speaker: '성주', text: '훌륭한 메뉴였어.' },
     { speaker: '성주', text: '축하해!' },
   ],
   // 플레이어가 졌을 때: 우승한 성주가 자기 메달을 걸어 줌
   contest_final_medal_lose: [
     { speaker: '', text: '성주가 웃으며 다가온다.' },
-    { speaker: '성주', text: '훌륭한 Dish였어.' },
-    { speaker: '성주', text: '이 메달은 네가 거는 게 맞는 것 같아. 결승까지 온 거, 축하해!' },
+    { speaker: '성주', text: '훌륭한 메뉴였어.' },
+    { speaker: '성주', text: '이 메달은 네가 가져. 난 메달이 너무 많아서 ㅎ' },
   ],
   contest_medal_given: [
     { speaker: '', text: '성주가 목에 메달을 걸어 주었다.' },
-    { speaker: '{playerName}', text: '어...? 이걸 나한테...? 고마워!' },
+    { speaker: '{playerName}', text: '어...? 난 2등인데...? 고마워!' },
   ],
   contest_judges_end: [
-    { speaker: '안성재', text: '좋은 요리였습니다. 맛에서 노력이 느껴졌어요.' },
+    { speaker: '안성재', text: '좋은 요리였습니다. 근래먹은 디쉬중 최고네요.' },
     { speaker: '구익쌤', text: '다들 정말 많이 컸구나. 오늘 대회는 여기까지다!' },
   ],
   contest_celebration: [
@@ -70,7 +70,7 @@ export const dialogues = {
 
   // 대회장의 평소 대화
   contest_judge_talk: [
-    { speaker: '안성재', text: '요리는 마음이 담겨야 맛있습니다.' },
+    { speaker: '안성재', text: '요리는 어떤 의도를 가지고 했냐가 중요하거덩요' },
   ],
   contest_student_a: [{ speaker: '학생', text: '다들 정말 대단하다...' }],
   contest_student_b: [{ speaker: '학생', text: '내년엔 나도 나가 볼래!' }],

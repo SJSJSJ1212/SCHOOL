@@ -55,10 +55,10 @@ export const dialogues = {
     },
   ],
   seongju_study_offer: [
-    { speaker: '성주', text: '어... 시험 공부...? 나 조금 해 두긴 했는데...' },
+    { speaker: '성주', text: '아.. 공부? 공부하면 나긴한데' },
     {
       speaker: '성주',
-      text: '같이 할래...? 모르는 거 있으면 알려 줄게.',
+      text: '같이 할까? 근데 나 좀 빡세게 가르치긴해 ㅋㅋ',
       choices: [
         { text: '성주에게 배운다.', value: 'study_seongju', cutscene: 'midterm_seongju' },
         { text: '다음에 하자.', value: 'later' },
@@ -70,7 +70,7 @@ export const dialogues = {
   study_taehun: [
     { speaker: '태훈', text: '자, 시험은 기세다. 일단 책부터 펴라.' },
     { speaker: '{playerName}', text: '...그게 공부법이야?' },
-    { speaker: '태훈', text: '두 번째 비법은 모르면 3번을 찍는 거다. 내 인생 철칙이다!' },
+    { speaker: '태훈', text: '두 번째 비법은 모르면 3번을 찍는 거다. 내가 강대표다!' },
     { speaker: '{playerName}', text: '(왠지 불안하다...)' },
   ],
   study_chanhwan: [
@@ -85,9 +85,9 @@ export const dialogues = {
     { speaker: '{playerName}', text: '(그래도 나름 설명이 되긴 한다...)' },
   ],
   study_seongju: [
-    { speaker: '성주', text: '여기는 이 공식만 알면 쉬워... 이렇게 풀면 돼.' },
-    { speaker: '{playerName}', text: '...와, 설명이 진짜 쉽다.' },
-    { speaker: '성주', text: '아, 아니야... 그냥 외운 거야... 쑥스럽네.' },
+    { speaker: '성주', text: '여기는 이렇게 풀면 된다니까? 하......' },
+    { speaker: '{playerName}', text: '...와, 성격봐라...' },
+    { speaker: '성주', text: '아니 이걸 이해못해? ㅉㅉ' },
   ],
 
   // 시험 이후: 성적 발표 (공부를 가르쳐 준 친구와 플레이어는 같은 점수)
@@ -109,7 +109,7 @@ export const dialogues = {
   ],
   exam_result_seongju: [
     { speaker: '{playerName}', text: '...100점?! 내가?' },
-    { speaker: '성주', text: '어, 어... 축하해! 나도 100점이야... 우연이겠지, 우연.' },
+    { speaker: '성주', text: '하.. 너도 100점이라고? 쳇' },
     { speaker: '구익쌤', text: '두 사람 모두 눈에 띄는 성적이구나. 잘했다.' },
   ],
   // 나머지 친구들의 반응 (각자 자신의 점수: 태훈 0 / 찬환 30 / 보성 70 / 성주 100)
@@ -120,11 +120,11 @@ export const dialogues = {
     { speaker: '찬환', text: '30점이네... 다음엔 책부터 펴고 밥을 먹어야겠노.' },
   ],
   exam_reaction_boseong: [
-    { speaker: '보성', text: '70점이면 선방이지! 역시 나다.' },
+    { speaker: '보성', text: '아 오늘 컨디션.. 아 머리야...' },
   ],
   exam_reaction_seongju: [
-    { speaker: '성주', text: '어... 100점이네. 다행이다...' },
-    { speaker: '성주', text: '(다들 쳐다보고 있어... 부끄러워...)' },
+    { speaker: '성주', text: '와 혼자서 100점이라고?' },
+    { speaker: '성주', text: '역시나야' },
   ],
   // 마무리: 다음 메인 퀘스트(1학년 2학기 축제)로 이어짐
   midterm_closing: [

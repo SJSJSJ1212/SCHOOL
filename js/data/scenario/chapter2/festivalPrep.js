@@ -57,7 +57,7 @@ export const dialogues = {
   ],
   festival_prep_retry_escoffier: [
     { speaker: '보성', text: '으악, 면이 다 불어 버렸어...' },
-    { speaker: '보성', text: '다시 해 보자. 이번엔 잘될 거야.' },
+    { speaker: '보성', text: '잘좀해봐! 나 혼난다고!.' },
   ],
   festival_boseong_done: [
     { speaker: '보성', text: '이제 좀 자신이 생겼어. 축제 날이 기대되네!' },
@@ -71,10 +71,10 @@ export const dialogues = {
 
   // ===== 늘픔: 성주와 붕어 잡기 =====
   festival_prep_offer_neulpum: [
-    { speaker: '성주', text: '붕어빵을 팔려면 붕어... 아니, 붕어 모양 틀이 아니라...' },
+    { speaker: '성주', text: '붕어빵을 팔려면 붕어... 아니, 하 뭐더라..몰라' },
     {
       speaker: '성주',
-      text: '아무튼 붕어를 잡아와야 한다는데, 같이 가 줄래...?',
+      text: '아무튼 붕어를 잡아와야 한다는데, 같이 가쉴?',
       choices: [
         { text: '붕어를 잡는다.', value: 'start', cutscene: 'festival_prep_play_neulpum' },
         { text: '조금 이따가 하자.', value: 'later' },
@@ -82,11 +82,11 @@ export const dialogues = {
     },
   ],
   festival_prep_thanks_neulpum: [
-    { speaker: '성주', text: '오... 진짜 잡아왔네. 대단하다.' },
-    { speaker: '성주', text: '이걸로 부자가 되는 거다. 이건 네 몫이야.' },
+    { speaker: '성주', text: '오... 진짜 잡아왔네. 구라였는데.' },
+    { speaker: '성주', text: '이걸로 부자가 되야겠다ㅋㅋ 이건 네 몫이야.' },
   ],
   festival_prep_retry_neulpum: [
-    { speaker: '성주', text: '아... 놓쳤다. 귀찮지만 다시 해 보자...' },
+    { speaker: '성주', text: '아... 놓쳤다. 귀찮지만 다시 해봐...너가' },
   ],
   festival_seongju_done: [
     { speaker: '성주', text: '붕어 덕분에 준비 끝이다... 이제 좀 쉬어도 되겠지.' },
@@ -100,7 +100,7 @@ export const dialogues = {
 
   // ===== 그 밖의 인물 (축제 분위기의 한마디) =====
   festival_taehun_walk: [
-    { speaker: '태훈', text: '부스 구경 중이다. 전부 맛있어 보이노!' },
+    { speaker: '태훈', text: '부스 구경 중이다. 무동이 개꿀이노!' },
   ],
   festival_kim_walk: [
     { speaker: '구익쌤', text: '다들 준비는 잘 되고 있니? 불 조심, 칼 조심이다.' },
