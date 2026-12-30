@@ -1,9 +1,11 @@
 // 챕터 2 - 축제 준비: 맵 A(축제 버전)에서 메인 캐릭터를 도와 미니게임을 하고, 성공하면 퀘스트 완료
 // 흐름: 도와주기를 고른 경우 -> 부스의 메인 캐릭터에게 말을 걸어 시작 -> 미니게임 -> 감사 인사 + 보상 + 기록 -> 퀘스트 완료
-//       거절한 경우 -> 퀘스트 없음. 메인 캐릭터는 혼자 준비한다는 대사를 하고, 맵을 자유롭게 돌아다닐 수 있음
+//       -> 퀘스트 완료 표시 -> 이틀 후 축제 당일 (festivalDay.js)
+//       거절한 경우 -> 퀘스트 없이 바로 축제 당일 (festivalStart.js의 festival_refuse_*)
 // 이 파일에 있는 것: 대화, 컷신(festival_prep_*)
 // NPC의 대화 규칙은 맵 데이터(data/maps/mapAFestival.js)에 있고, 퀘스트는 festivalStart.js에 있음
 // 미니게임 id는 minigame/index.js 참고, 보상 기록: prepared_이름 = true, affinity_이름 = 1 (호감도)
+import { festivalDayOpening } from './festivalDay.js';
 
 export const dialogues = {
   // ===== 한류애: 찬환과 약과 만들기 =====
@@ -130,13 +132,15 @@ function prepCutscenes({ club, miniGame, friend, reward }) {
         onFailure: `festival_prep_failure_${club}`,
       },
     ],
-    // 성공: 감사 인사 -> 보상 -> 호감도/선택 기록 저장 -> 퀘스트 완료
+    // 성공: 감사 인사 -> 보상 -> 호감도/선택 기록 저장 -> 퀘스트 완료(완료 표시가 보이도록 잠시 대기) -> 축제 당일
     [`festival_prep_success_${club}`]: [
       { type: 'dialogue', dialogueId: `festival_prep_thanks_${club}` },
       { type: 'giveItem', itemId: reward },
       { type: 'setRecord', key: `prepared_${friend}`, value: true },
       { type: 'setRecord', key: `affinity_${friend}`, value: 1 },
       { type: 'questComplete', questId: `festival_${club}` },
+      { type: 'wait', duration: 2 },
+      ...festivalDayOpening,
     ],
     // 실패: 다시 도전할 수 있음 (퀘스트는 그대로 진행 중)
     [`festival_prep_failure_${club}`]: [

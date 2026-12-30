@@ -1,10 +1,11 @@
 // 챕터 2 - 1학년 2학기 <축제 시즌>: 축제 준비 시작
 // 흐름: 중간고사 성적 발표 -> "5개월 후..." -> "1학년 - 2학기" -> 자신이 가입한 동아리실 -> 메인 캐릭터와 대화
-//       -> 선택: 친구를 도와준다(축제 준비 퀘스트 시작) / 거절한다(퀘스트 없음)
+//       -> 선택: 친구를 도와준다(축제 준비 퀘스트 시작) / 거절한다(퀘스트 없이 바로 축제 당일로)
 // 선택 기록 (records): helped_chanhwan / helped_boseong / helped_seongju = true 또는 false
 // chapter2Opening은 중간고사 컷신(chapter1/midterm.js)의 마지막에 이어서 재생됨
-// 축제 준비 퀘스트의 진행(미니게임)은 festivalPrep.js에 있음
+// 축제 준비 퀘스트의 진행(미니게임)은 festivalPrep.js, 축제 당일은 festivalDay.js에 있음
 import { showChapterTransition, clubBranch } from '../../cutsceneParts.js';
+import { festivalDayOpening } from './festivalDay.js';
 
 export const dialogues = {
   // ===== 한류애 (찬환) =====
@@ -101,10 +102,12 @@ function festivalCutscenes(club, clubMap, recordKey) {
       { type: 'setRecord', key: recordKey, value: true },
       { type: 'questStart', questId: `festival_${club}` },
     ],
-    // 거절: 기록 false만 남김 (퀘스트는 발생하지 않음)
+    // 거절: 기록 false만 남김 (퀘스트는 발생하지 않고, 준비 없이 바로 축제 당일로 이어짐)
     [`festival_refuse_${club}`]: [
       { type: 'dialogue', dialogueId: `festival_reply_refuse_${club}` },
       { type: 'setRecord', key: recordKey, value: false },
+      { type: 'wait', duration: 1 },
+      ...festivalDayOpening,
     ],
   };
 }

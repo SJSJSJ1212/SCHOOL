@@ -12,11 +12,12 @@
 // 합쳐지는 곳: data/dialogues.js, data/cutscenes.js, data/quests.js
 // 순서 주의: 퀘스트는 이 순서대로 합쳐지며, 같은 NPC의 대화를 여러 퀘스트가 바꿀 때 아래쪽이 우선함
 import * as opening from './chapter1/opening.js';
-import * as classroomOpening from './chapter1/classroomOpening.js'; // [추가]
+import * as classroomOpening from './chapter1/classroomOpening.js';
 import * as clubJoin from './chapter1/clubJoin.js';
 import * as midterm from './chapter1/midterm.js';
 import * as festivalStart from './chapter2/festivalStart.js';
 import * as festivalPrep from './chapter2/festivalPrep.js';
+import * as festivalDay from './chapter2/festivalDay.js';
 import * as contest from './chapter3/contest.js';
 import * as certificateExam from './chapter4/certificateExam.js';
 import * as songdoWalk from './chapter4/songdoWalk.js';
@@ -24,4 +25,4 @@ import * as graduation from './chapter4/graduation.js';
 import * as common from './common.js';
 import * as legacy from './legacy.js';
 
-export const storyModules = [opening, classroomOpening, clubJoin, midterm, festivalStart, festivalPrep, contest, certificateExam, songdoWalk, graduation, common, legacy]; // [수정] classroomOpening 추가
+export const storyModules = [opening, classroomOpening, clubJoin, midterm, festivalStart, festivalPrep, festivalDay, contest, certificateExam, songdoWalk, graduation, common, legacy];

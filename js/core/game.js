@@ -26,7 +26,7 @@ import { quests } from '../data/quests.js';
 import { cutscenes } from '../data/cutscenes.js';
 import { followers as followerData } from '../data/followers.js';
 import { triggers as triggerData } from '../data/triggers.js';
-import { dialogueCutscenes } from '../data/dialogueLinks.js'; // [추가]
+import { dialogueCutscenes } from '../data/dialogueLinks.js';
 
 const SCREEN_WIDTH = 640;
 const SCREEN_HEIGHT = 480;
@@ -123,7 +123,7 @@ export class Game {
     this.interaction = new PlayerInteractionManager(this.systems);
     this.cutscene = new CutsceneManager(this.systems, cutscenes);
 
-    // [추가] 대화가 끝나면 연결된 컷신 재생 (data/dialogueLinks.js): 컷신 안의 대화에는 적용하지 않음
+    // 대화가 끝나면 연결된 컷신 재생 (data/dialogueLinks.js): 컷신 안의 대화에는 적용하지 않음
     this.events.on('dialogueEnded', ({ dialogueId }) => {
       const cutsceneId = dialogueCutscenes[dialogueId];
       if (cutsceneId && !this.cutscene.isPlaying()) this.cutscene.play(cutsceneId);
@@ -143,7 +143,7 @@ export class Game {
     this.deltaTime = 0;
     this.elapsedTime = 0; // 루프 동작 확인용
 
-    // [수정] 면접 전(새 게임)이면 게임 시작 후 바로 입학 첫날 컷신 실행 (chapter1/classroomOpening.js)
+    // 면접 전(새 게임)이면 게임 시작 후 바로 입학 첫날 컷신 실행 (chapter1/classroomOpening.js)
     if (!hasFinishedInterview) this.cutscene.play('intro_classroom');
   }
 
@@ -269,10 +269,7 @@ export class Game {
     this.followers.update(this.player, this.scene);
 
     // 출입구에 조건(when)이 있을 수 있어서 플레이어 상태와 퀘스트를 함께 넘김
-    const changedScene = this.scene.checkExits(this.player, {
-      playerData: this.playerData,
-      quests: this.quests,
-    });
+    const changedScene = this.scene.checkExits(this.player, this.exitState());
 
     if (changedScene) {
       this.interaction.clear();
@@ -284,6 +281,11 @@ export class Game {
 
     // 문으로 맵이 바뀔 수 있으므로 카메라는 마지막에 갱신
     this.camera.follow(this.player, this.scene.map);
+  }
+
+  // 출입구 조건(when) 확인에 쓰는 상태 (이동과 화면 표시에 공통으로 사용)
+  exitState() {
+    return { playerData: this.playerData, quests: this.quests };
   }
 
   // 화면을 그림
@@ -298,7 +300,7 @@ export class Game {
     ctx.save();
     ctx.translate(-Math.round(camera.x), -Math.round(camera.y));
     scene.map.render(ctx, camera);
-    scene.renderExits(ctx);
+    scene.renderExits(ctx, this.exitState()); // 조건에 맞지 않아 막힌 출입구는 그리지 않음
     for (const object of scene.interactables) object.render(ctx);
     this.player.render(ctx);
     this.interaction.renderHint(ctx);

@@ -6,4 +6,9 @@ export const dialogueCutscenes = {
   intro_chanhwan: 'meet_chanhwan',
   intro_boseong: 'meet_boseong',
   intro_seongju: 'meet_seongju',
+
+  // 축제 당일: 부스 시식 (festivalDay.js)
+  festival_day_chanhwan_taste: 'taste_hanryuae',
+  festival_day_boseong_taste: 'taste_escoffier',
+  festival_day_seongju_taste: 'taste_neulpum',
 };

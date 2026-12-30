@@ -36,9 +36,13 @@ export class SceneManager {
     return true;
   }
 
+  // 지금 사용할 수 있는 출입구인지 확인: when 조건이 맞아야 함
+  // state: { playerData, quests } (같은 자리에 출입구를 여러 개 두고 조건에 맞는 첫 번째로 이동할 수 있음)
+  isExitActive(area, state) {
+    return matchesCondition(area.when, state.playerData, state.quests);
+  }
+
   // 플레이어 중심이 출입구에 들어갔으면 맵을 전환하고 true 반환
-  // state: { playerData, quests } - 출입구에 when 조건이 있으면 확인에 사용
-  //   (같은 자리에 출입구를 여러 개 두고 조건에 맞는 첫 번째로 이동: 스토리 진행에 따라 목적지가 바뀜)
   checkExits(player, state = {}) {
     const size = this.map.tileSize;
     const col = (player.x + player.width / 2) / size;
@@ -48,17 +52,19 @@ export class SceneManager {
       (area) =>
         col >= area.x && col < area.x + area.width &&
         row >= area.y && row < area.y + area.height &&
-        matchesCondition(area.when, state.playerData, state.quests)
+        this.isExitActive(area, state)
     );
     if (!exit) return false;
 
     return this.load(exit.to, exit.spawn, player);
   }
 
-  renderExits(ctx) {
+  // 사용할 수 있는 출입구만 표시 (막힌 출입구는 그리지 않음)
+  renderExits(ctx, state = {}) {
     const size = this.map.tileSize;
     ctx.fillStyle = '#facc15';
     for (const exit of this.exits) {
+      if (!this.isExitActive(exit, state)) continue;
       ctx.fillRect(exit.x * size, exit.y * size, exit.width * size, exit.height * size);
     }
   }

@@ -63,6 +63,8 @@ export const classroom = {
     },
   ],
   exits: [
-    { x: 0, y: 6, width: 1, height: 3, to: 'mapB', spawn: { col: 27, row: 9 } },
+    // 맵 B로 가는 출구: 중간고사가 진행 중일 때(시험 이벤트)만 막음 (시작 전 / 완료 후에는 열림)
+    { x: 0, y: 6, width: 1, height: 3, to: 'mapB', spawn: { col: 27, row: 9 }, when: { quest: { id: 'midterm', state: 'locked' } } },
+    { x: 0, y: 6, width: 1, height: 3, to: 'mapB', spawn: { col: 27, row: 9 }, when: { quest: { id: 'midterm', state: 'completed' } } },
   ],
 };

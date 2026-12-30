@@ -1,5 +1,13 @@
-// 플레이어: 입력에 따라 이동하고 자신을 그림
+// 플레이어: 4방향(상/하/좌/우) 이동 + 충돌
 import { moveWithCollision } from './collision.js';
+
+// 4방향 이동 (스프라이트가 상/하/좌/우 4방향만 쓰므로 대각선 없음)
+const DIRECTION_KEYS = [
+  { name: 'up', code: 'KeyW', dx: 0, dy: -1 },
+  { name: 'down', code: 'KeyS', dx: 0, dy: 1 },
+  { name: 'left', code: 'KeyA', dx: -1, dy: 0 },
+  { name: 'right', code: 'KeyD', dx: 1, dy: 0 },
+];
 
 export class Player {
   constructor(x, y) {
@@ -7,46 +15,32 @@ export class Player {
     this.y = y;
     this.width = 32;
     this.height = 32;
-    this.speed = 180; // 초당 픽셀
+    this.speed = 180;
+    this.facing = 'down'; // 바라보는 방향 (이후 스프라이트에 사용)
+    this.heldDirections = []; // 눌려 있는 방향키 (나중에 누른 것이 뒤)
   }
 
-  // map: 벽 충돌과 이동 범위, obstacles: NPC 등 통과할 수 없는 대상
   update(deltaTime, input, map, obstacles) {
     this.move(deltaTime, input, map, obstacles);
-    this.clampToBounds(map);
   }
 
+  // 눌린 방향키 중 가장 나중에 누른 하나만 적용 (W+D를 같이 눌러도 대각선으로 가지 않음)
   move(deltaTime, input, map, obstacles) {
-    let directionX = 0;
-    let directionY = 0;
+    this.heldDirections = this.heldDirections.filter((key) => input.isDown(key.code));
+    for (const key of DIRECTION_KEYS) {
+      if (input.isDown(key.code) && !this.heldDirections.includes(key)) this.heldDirections.push(key);
+    }
 
-    if (input.isDown('KeyA')) directionX -= 1;
-    if (input.isDown('KeyD')) directionX += 1;
-    if (input.isDown('KeyW')) directionY -= 1;
-    if (input.isDown('KeyS')) directionY += 1;
+    const direction = this.heldDirections.at(-1);
+    if (!direction) return;
 
-    const length = Math.hypot(directionX, directionY);
-    if (length === 0) return;
-
-    // 정규화: 대각선도 같은 속도로 이동
+    this.facing = direction.name;
     const distance = this.speed * deltaTime;
-    moveWithCollision(
-      this,
-      (directionX / length) * distance,
-      (directionY / length) * distance,
-      map,
-      obstacles
-    );
-  }
-
-  // 영역 밖으로 나가지 않게 제한
-  clampToBounds(bounds) {
-    this.x = Math.max(0, Math.min(this.x, bounds.width - this.width));
-    this.y = Math.max(0, Math.min(this.y, bounds.height - this.height));
+    moveWithCollision(this, direction.dx * distance, direction.dy * distance, map, obstacles);
   }
 
   render(ctx) {
-    ctx.fillStyle = '#3b82f6';
-    ctx.fillRect(Math.round(this.x), Math.round(this.y), this.width, this.height);
+    ctx.fillStyle = '#4ade80';
+    ctx.fillRect(this.x, this.y, this.width, this.height);
   }
 }
