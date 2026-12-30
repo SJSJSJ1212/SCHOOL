@@ -62,6 +62,7 @@ export class TitleScreen {
     this.onActivate = null;
 
     document.addEventListener('keydown', (event) => this.handleKey(event));
+    audio.bindSettings(settings); // 설정 창의 볼륨 슬라이더가 BGM/효과음에 바로 반영되도록 연결
   }
 
   // 타이틀 화면을 보여 주고, 메뉴에서 고른 것('new' 또는 'continue')을 돌려줌

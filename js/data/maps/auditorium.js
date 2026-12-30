@@ -47,7 +47,7 @@ export const auditorium = {
     { type: 'door', id: 'door_neulpum', label: '늘픔', prompt: '입장', col: 1, row: 14, to: 'club_neulpum' },
   ],
   exits: [
-    // 아래쪽 문으로 나가면 맵 B
-    { x: 13, y: 19, width: 4, height: 1, to: 'mapB', spawn: { col: 4, row: 9 } },
+    // 아래쪽 문으로 나가면 맵 B: 동아리에 지원(합격/불합격)하기 전에는 막혀 있음 (설명회와 면접 순서를 건너뛰지 않게)
+    { x: 13, y: 19, width: 4, height: 1, to: 'mapB', spawn: { col: 4, row: 9 }, when: { applied: true } },
   ],
 };

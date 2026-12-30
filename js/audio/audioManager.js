@@ -15,7 +15,7 @@ const PREVIEW_INTERVAL_MS = 180; // 효과음 볼륨 슬라이더를 움직일 �
 const UNLOCK_EVENTS = ['pointerdown', 'keydown', 'touchstart'];
 
 // 설정의 볼륨(0~100)을 실제 소리 크기로 바꿈 (제곱 곡선: 슬라이더가 귀에 자연스럽게 느껴짐)
-const toGain = (volume) => (Math.max(0, Math.min(100, volume)) / 100) ** 2;
+const toGain = (volume) => (Math.max(0, Math.min(100, Number(volume) || 0)) / 100) ** 2;
 
 export class AudioManager {
   constructor(config) {
@@ -25,6 +25,7 @@ export class AudioManager {
     this.bgmBus = null; // 모든 BGM이 지나는 볼륨 조절기
     this.seBus = null; // 모든 효과음이 지나는 볼륨 조절기
     this.volume = { bgm: 70, sfx: 70 }; // 설정 값 (0~100)
+    this.settings = null; // 연결된 설정 (Settings)
 
     this.rawSounds = new Map(); // 효과음 id -> 내려받는 중인 파일
     this.buffers = new Map(); // 효과음 id -> 재생할 수 있게 풀어 둔 소리
@@ -103,6 +104,7 @@ export class AudioManager {
   }
 
   startTrack({ element, gain }, fadeIn) {
+    this.syncVolume(); // 곡이 시작될 때마다 설정의 현재 볼륨을 다시 확인
     element.play().catch(() => {}); // 파일이 없으면 error 이벤트에서 알림
     const now = this.context.currentTime;
     gain.gain.cancelScheduledValues(now);
@@ -189,20 +191,37 @@ export class AudioManager {
   applyVolume() {
     if (!this.context) return;
     const now = this.context.currentTime;
-    this.bgmBus.gain.setTargetAtTime(toGain(this.volume.bgm), now, 0.03);
-    this.seBus.gain.setTargetAtTime(toGain(this.volume.sfx), now, 0.03);
+    this.fadeParam(this.bgmBus.gain, toGain(this.volume.bgm), now);
+    this.fadeParam(this.seBus.gain, toGain(this.volume.sfx), now);
+  }
+
+  // 볼륨을 짧게(약 0.1초) 부드럽게 바꿈. 같은 순간에 여러 번 바꿔도 마지막 값이 정확히 적용되도록 이전 예약을 먼저 지움
+  fadeParam(param, target, now) {
+    param.cancelScheduledValues(now);
+    param.setValueAtTime(param.value, now);
+    param.linearRampToValueAtTime(target, now + 0.08);
   }
 
   // 설정(Settings)과 연결: 시작할 때 저장된 볼륨을 읽고, 바뀔 때마다 따라감
+  // 여러 곳(main, 타이틀, 게임)에서 불러도 한 번만 연결됨
   bindSettings(settings) {
-    this.setVolume('bgm', settings.get('bgm'));
-    this.setVolume('sfx', settings.get('sfx'));
+    if (this.settings === settings) return;
+    this.settings = settings;
+    this.syncVolume();
 
     settings.onChange((key, value) => {
       if (key !== 'bgm' && key !== 'sfx') return;
       this.setVolume(key, value);
       if (key === 'sfx') this.previewSe();
     });
+  }
+
+  // 설정에 저장된 볼륨을 그대로 가져와 적용
+  syncVolume() {
+    if (!this.settings) return;
+    this.volume.bgm = this.settings.get('bgm');
+    this.volume.sfx = this.settings.get('sfx');
+    this.applyVolume();
   }
 
   // 효과음 볼륨을 조절하는 동안 크기를 들어 볼 수 있게 짧은 소리를 냄

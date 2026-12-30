@@ -66,6 +66,7 @@ export class Game {
     this.canvas.height = SCREEN_HEIGHT * RENDER_SCALE;
     this.ctx = canvas.getContext('2d');
 
+    audio.bindSettings(settings); // 설정 창의 볼륨 슬라이더가 BGM/효과음에 바로 반영되도록 연결 (이미 연결돼 있으면 무시)
     this.input = new InputManager();
     this.camera = new Camera(SCREEN_WIDTH, SCREEN_HEIGHT);
     this.player = new Player(0, 0); // 위치는 맵을 불러올 때 정해짐
