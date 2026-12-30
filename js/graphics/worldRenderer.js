@@ -113,7 +113,7 @@ export class WorldRenderer {
       const frame = entity.sprite.nextFrame();
       if (!frame) continue; // 그림을 불러오는 중
       if (!this.characters.has(entity)) {
-        const created = this.createBoard(entity.sprite.image, frame);
+        const created = this.createBoard(entity.sprite, frame);
         this.characters.set(entity, created);
         this.scene.add(created);
       }
@@ -130,12 +130,14 @@ export class WorldRenderer {
   }
 
   // 캐릭터: 걷기 시트를 텍스처로 입힌, 세워 둔 판. 투명한 곳은 그림자도 생기지 않음
-  createBoard(image, frame) {
+  createBoard({ image, density }, frame) {
     const map = new Texture(image);
     map.colorSpace = SRGBColorSpace;
-    map.magFilter = NearestFilter; // 픽셀아트가 흐려지지 않게
-    map.minFilter = NearestFilter;
-    map.generateMipmaps = false;
+    if (density === 1) { // 픽셀아트가 흐려지지 않게. 고해상도 시트는 기본값(부드럽게 줄이기)을 씀
+      map.magFilter = NearestFilter;
+      map.minFilter = NearestFilter;
+      map.generateMipmaps = false;
+    }
     map.repeat.set(1 / frame.columns, 1 / frame.rows);
     map.needsUpdate = true;
 
