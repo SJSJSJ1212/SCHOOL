@@ -181,5 +181,31 @@ body {
 }
 
 .name-button:hover {
-  background: #fcd34d;
+background: #fcd34d;
+}
+/* 화면 막: 페이드와 학기 전환 글자 (컷신이 사용) */
+.screen-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 50; /* 다른 UI보다 위에 */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #000000;
+  opacity: 0;
+  pointer-events: none; /* 클릭을 막지 않음 */
+}
+
+.screen-overlay-text {
+  color: #ffffff;
+  font-family: sans-serif;
+  font-size: 6cqw;
+  font-weight: bold;
+  letter-spacing: 0.4cqw;
+  opacity: 0;
+  transition: opacity 0.6s;
+}
+
+.screen-overlay-text.visible {
+  opacity: 1;
 }

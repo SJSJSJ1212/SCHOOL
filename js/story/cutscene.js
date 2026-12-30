@@ -69,8 +69,21 @@ export class CutsceneManager {
     this.finish();
   }
 
+  // 실행 중인 컷신에서 지정한 Action 바로 뒤에 새 Action들을 끼워 넣음 (branch 동작이 호출함)
+  insertAfter(action, steps) {
+    this.validate('끼워 넣기', steps);
+    const newActions = steps.map(
+      ({ type, ...params }) => new actionTypes[type](params, this.context)
+    );
+    this.actions.splice(this.actions.indexOf(action) + 1, 0, ...newActions);
+  }
+
   // 컷신을 중단: 남은 Action의 결과는 적용하지 않음
   stop() {
+    if (!this.isPlaying()) return;
+
+    this.current.stop();
+    // ↓ 이 아래는 원래 stop()에 있던 나머지 코드를 그대로 두세요
     if (!this.isPlaying()) return;
 
     this.current.stop();

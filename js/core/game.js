@@ -19,6 +19,7 @@ import { characters } from '../data/characters.js';
 import { dialogues } from '../data/dialogues.js';
 import { quests } from '../data/quests.js';
 import { cutscenes } from '../data/cutscenes.js';
+import { ScreenOverlay } from '../ui/screenOverlay.js'; 
 
 const SCREEN_WIDTH = 640;
 const SCREEN_HEIGHT = 480;
@@ -54,6 +55,7 @@ export class Game {
     this.progress = new ProgressManager(this.events);
     new QuestHud(canvas.parentElement, this.events);
     this.nameHud = new PlayerNameHud(canvas.parentElement, () => this.playerData.name);
+    this.overlay = new ScreenOverlay(canvas.parentElement, this.events);
 
     // 시작 맵의 playerStart 위치에서 시작 (이미 면접을 마친 저장이면 시작 컷신은 건너뛰고 강당에서 시작)
     const hasFinishedInterview = this.playerData.route !== null;
@@ -78,6 +80,7 @@ export class Game {
       playerData: this.playerData,
       saveManager: this.saveManager,
       events: this.events,
+      overlay: this.overlay,
     };
     this.interaction = new PlayerInteractionManager(this.systems);
     this.cutscene = new CutsceneManager(this.systems, cutscenes);

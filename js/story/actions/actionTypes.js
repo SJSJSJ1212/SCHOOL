@@ -9,6 +9,9 @@ import { ProgressAction } from './progressAction.js';
 import { SceneTransitionAction } from './sceneTransitionAction.js';
 import { JoinClubAction, RejectClubAction } from './clubActions.js';
 import { SetRecordAction } from './recordAction.js';
+import { FadeOutAction, FadeInAction, ShowTitleAction } from './screenActions.js';
+import { BranchAction } from './branchAction.js';
+
 
 export const actionTypes = {
   dialogue: DialogueAction,
@@ -23,4 +26,10 @@ export const actionTypes = {
   joinClub: JoinClubAction,
   rejectClub: RejectClubAction,
   setRecord: SetRecordAction,
+  fadeOut: FadeOutAction,
+  fadeIn: FadeInAction,
+  showTitle: ShowTitleAction,
+  branch: BranchAction,
 };
+
+

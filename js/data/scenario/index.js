@@ -13,5 +13,6 @@ import * as clubJoin from './chapter1/clubJoin.js';
 import * as midterm from './chapter1/midterm.js';
 import * as common from './common.js';
 import * as legacy from './legacy.js';
+import * as festivalStart from './chapter2/festivalStart.js';
 
-export const storyModules = [opening, clubJoin, midterm, common, legacy];
+export const storyModules = [opening, clubJoin, midterm, festivalStart, common, legacy];

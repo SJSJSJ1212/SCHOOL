@@ -14,4 +14,8 @@ export function matchesCondition(when, playerData, quests = null) {
   if (when.route !== undefined && playerData.route !== when.route) return false;
   if (when.quest !== undefined && quests?.getState(when.quest.id) !== when.quest.state) return false;
   return true;
+  // record: { key: 'festival', exists: false } -> 저장된 스토리 기록이 있는지/없는지
+  if (when.record !== undefined && (playerData.records[when.record.key] !== undefined) !== when.record.exists) {
+  return false;
+  }
 }

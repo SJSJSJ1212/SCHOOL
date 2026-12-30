@@ -31,8 +31,17 @@ export const clubHanryuae = {
         { when: { applied: true }, dialogueId: 'hanryuae_leader_closed' }, // 지원은 한 번만 가능
       ],
     },
-    // 메인 캐릭터: 임시 대사(TODO), 실제 대사는 dialogues.js에서 작성
-    { id: 'friend_chanhwan', col: 15, row: 8, dialogueId: 'chanhwan_club_intro' },
+    // 메인 캐릭터 찬환
+    {
+      id: 'friend_chanhwan', col: 15, row: 8, dialogueId: 'chanhwan_club_intro',
+      // 축제 선택을 아직 안 했다면 다시 물어봄 (선택 전에 새로고침했을 때)
+      dialogueRules: [
+        {
+          when: { club: 'hanryuae', quest: { id: 'midterm', state: 'completed' }, record: { key: 'festival', exists: false } },
+          dialogueId: 'festival_intro_hanryuae',
+        },
+      ],
+    },
   ],
   exits: [
     // 왼쪽 출입구: 강당으로 돌아감

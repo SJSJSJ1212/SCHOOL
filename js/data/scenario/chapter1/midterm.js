@@ -1,7 +1,7 @@
 // 챕터 1 - 퀘스트 2: 중간고사 (공지 -> 친구 한 명에게 공부 -> 시험 -> 성적 발표)
 // 이 파일에 있는 것: 대화, 컷신(midterm_announce, midterm_이름), 퀘스트(midterm)
 // 공지(midtermAnnounce)는 동아리 합격 컷신(clubJoin.js)의 마지막에 이어서 재생됨
-
+import { chapter2Opening } from '../chapter2/festivalStart.js';
 export const dialogues = {
   // ===== 챕터 1 - 퀘스트 2: 중간고사 =====
   // 해설은 speaker를 비워 두면 이름 없이 표시됨
@@ -163,6 +163,7 @@ function midtermRoutes() {
       { type: 'dialogue', dialogueId: 'midterm_closing' },
       { type: 'setRecord', key: 'midterm', value: { tutor, score: MIDTERM_SCORES[tutor] } },
       { type: 'questComplete', questId: 'midterm' },
+      ...chapter2Opening,
     ];
   }
   return routes;
