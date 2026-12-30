@@ -120,7 +120,7 @@ export const dialogues = {
     { speaker: '찬환', text: '30점이네... 다음엔 책부터 펴고 밥을 먹어야겠노.' },
   ],
   exam_reaction_boseong: [
-    { speaker: '보성', text: '아 오늘 컨디션.. 아 머리야...' },
+    { speaker: '보성', text: '70점? 아 오늘 컨디션.. 아 머리야...' },
   ],
   exam_reaction_seongju: [
     { speaker: '성주', text: '와 혼자서 100점이라고?' },
