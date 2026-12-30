@@ -6,6 +6,7 @@
 export const CHARACTER_SCALE = 2;
 
 const SPRITE_FOLDER = new URL('../../assets/sprites/', import.meta.url);
+const SHEET_WIDTH = 128; // 기본 시트의 가로 크기. 이보다 큰 시트는 같은 크기로 더 곱게 그린 고해상도 시트로 봄
 const COLUMNS = 4;
 const ROWS = 4;
 const ROW_BY_FACING = { down: 0, up: 1, left: 2, right: 3 }; // 시트의 줄 순서
@@ -50,9 +51,14 @@ export class CharacterSprite {
     return this.image.complete && this.image.naturalWidth > 0;
   }
 
+  // 시트가 기본보다 몇 배 곱게 그려졌는지 (보통 1, 고해상도 시트는 8)
+  get density() {
+    return this.image.naturalWidth / SHEET_WIDTH;
+  }
+
   // 그림의 머리 끝 y좌표 (안내 문구를 머리 위에 띄우는 데 사용)
   get top() {
-    const frameHeight = this.isReady ? this.image.naturalHeight / ROWS : FRAME_HEIGHT;
+    const frameHeight = this.isReady ? this.image.naturalHeight / ROWS / this.density : FRAME_HEIGHT;
     return this.entity.y + this.entity.height - (frameHeight - FOOT_OFFSET) * CHARACTER_SCALE;
   }
 
@@ -90,8 +96,8 @@ export class CharacterSprite {
       row: ROW_BY_FACING[this.entity.facing] ?? 0,
       columns: COLUMNS,
       rows: ROWS,
-      width: (this.image.naturalWidth / COLUMNS) * CHARACTER_SCALE,
-      height: (this.image.naturalHeight / ROWS) * CHARACTER_SCALE,
+      width: (SHEET_WIDTH / COLUMNS) * CHARACTER_SCALE,
+      height: (this.image.naturalHeight / ROWS / this.density) * CHARACTER_SCALE,
       footOffset: FOOT_OFFSET * CHARACTER_SCALE,
     };
   }
@@ -102,10 +108,11 @@ export class CharacterSprite {
     if (!frame) return false;
 
     const { column, row, width, height } = frame;
-    const frameWidth = width / CHARACTER_SCALE;
-    const frameHeight = height / CHARACTER_SCALE;
+    const frameWidth = this.image.naturalWidth / COLUMNS;
+    const frameHeight = this.image.naturalHeight / ROWS;
 
-    ctx.imageSmoothingEnabled = false; // 픽셀아트가 흐려지지 않게
+    ctx.imageSmoothingEnabled = this.density > 1; // 픽셀아트는 흐려지지 않게, 고해상도 시트는 매끄럽게
+    ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(
       this.image,
       column * frameWidth, row * frameHeight, frameWidth, frameHeight,
