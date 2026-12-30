@@ -1,4 +1,5 @@
 // 교실 데이터 (# 는 책상)
+// 입학 첫날(1학년 6반)의 시작 장소이자, 중간고사 이벤트가 진행되는 같은 교실
 export const classroom = {
   name: '교실',
   tileSize: 32,
@@ -31,22 +32,34 @@ export const classroom = {
         { dialogueId: 'kim_classroom_chat' }, // when이 없으면 항상 맞음 = 기본 대화
       ],
     },
-    // 친구들: 중간고사 퀘스트 중에는 공부 제안을 하고, 그 외에는 평소 대화
+    // 친구들: 입학 첫날(meet_classmates 진행 중)에는 자기소개, 중간고사 퀘스트 중에는 공부 제안, 그 외에는 평소 대화
     {
       id: 'friend_taehun', col: 5, row: 7, dialogueId: 'taehun_classroom_chat',
-      dialogueRules: [{ when: { quest: { id: 'midterm', state: 'active' } }, dialogueId: 'taehun_study_offer' }],
+      dialogueRules: [
+        { when: { quest: { id: 'meet_classmates', state: 'active' } }, dialogueId: 'intro_taehun' },
+        { when: { quest: { id: 'midterm', state: 'active' } }, dialogueId: 'taehun_study_offer' },
+      ],
     },
     {
       id: 'friend_chanhwan', col: 9, row: 7, dialogueId: 'chanhwan_classroom_chat',
-      dialogueRules: [{ when: { quest: { id: 'midterm', state: 'active' } }, dialogueId: 'chanhwan_study_offer' }],
+      dialogueRules: [
+        { when: { quest: { id: 'meet_classmates', state: 'active' } }, dialogueId: 'intro_chanhwan' },
+        { when: { quest: { id: 'midterm', state: 'active' } }, dialogueId: 'chanhwan_study_offer' },
+      ],
     },
     {
       id: 'friend_boseong', col: 13, row: 7, dialogueId: 'boseong_classroom_chat',
-      dialogueRules: [{ when: { quest: { id: 'midterm', state: 'active' } }, dialogueId: 'boseong_study_offer' }],
+      dialogueRules: [
+        { when: { quest: { id: 'meet_classmates', state: 'active' } }, dialogueId: 'intro_boseong' },
+        { when: { quest: { id: 'midterm', state: 'active' } }, dialogueId: 'boseong_study_offer' },
+      ],
     },
     {
       id: 'friend_seongju', col: 17, row: 7, dialogueId: 'seongju_classroom_chat',
-      dialogueRules: [{ when: { quest: { id: 'midterm', state: 'active' } }, dialogueId: 'seongju_study_offer' }],
+      dialogueRules: [
+        { when: { quest: { id: 'meet_classmates', state: 'active' } }, dialogueId: 'intro_seongju' },
+        { when: { quest: { id: 'midterm', state: 'active' } }, dialogueId: 'seongju_study_offer' },
+      ],
     },
   ],
   exits: [

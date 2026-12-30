@@ -37,11 +37,12 @@ export const songdoBeach = {
   ],
   playerStart: { col: 8, row: 7 },
   // 따라오는 친구들 (위치는 FollowerManager가 정함, data/followers.js)
+  // [수정] wander: false -> 따라오는 친구는 제멋대로 배회하지 않음
   npcs: [
-    { id: 'friend_chanhwan', col: 7, row: 7, dialogueId: 'beach_chanhwan_talk' },
-    { id: 'friend_boseong', col: 6, row: 7, dialogueId: 'beach_boseong_talk' },
-    { id: 'friend_seongju', col: 5, row: 7, dialogueId: 'beach_seongju_talk' },
-    { id: 'friend_taehun', col: 4, row: 7, dialogueId: 'beach_taehun_talk' },
+    { id: 'friend_chanhwan', col: 7, row: 7, dialogueId: 'beach_chanhwan_talk', wander: false },
+    { id: 'friend_boseong', col: 6, row: 7, dialogueId: 'beach_boseong_talk', wander: false },
+    { id: 'friend_seongju', col: 5, row: 7, dialogueId: 'beach_seongju_talk', wander: false },
+    { id: 'friend_taehun', col: 4, row: 7, dialogueId: 'beach_taehun_talk', wander: false },
   ],
   exits: [],
 };

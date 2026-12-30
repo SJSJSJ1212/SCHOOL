@@ -26,6 +26,7 @@ import { quests } from '../data/quests.js';
 import { cutscenes } from '../data/cutscenes.js';
 import { followers as followerData } from '../data/followers.js';
 import { triggers as triggerData } from '../data/triggers.js';
+import { dialogueCutscenes } from '../data/dialogueLinks.js'; // [추가]
 
 const SCREEN_WIDTH = 640;
 const SCREEN_HEIGHT = 480;
@@ -122,6 +123,12 @@ export class Game {
     this.interaction = new PlayerInteractionManager(this.systems);
     this.cutscene = new CutsceneManager(this.systems, cutscenes);
 
+    // [추가] 대화가 끝나면 연결된 컷신 재생 (data/dialogueLinks.js): 컷신 안의 대화에는 적용하지 않음
+    this.events.on('dialogueEnded', ({ dialogueId }) => {
+      const cutsceneId = dialogueCutscenes[dialogueId];
+      if (cutsceneId && !this.cutscene.isPlaying()) this.cutscene.play(cutsceneId);
+    });
+
     // 따라오는 친구들(data/followers.js)과 지나가면 컷신이 재생되는 이벤트 구역(data/triggers.js)
     this.followers = new FollowerManager(followerData);
     this.triggers = new TriggerManager(triggerData, this.playerData, this.saveManager, this.cutscene);
@@ -136,8 +143,8 @@ export class Game {
     this.deltaTime = 0;
     this.elapsedTime = 0; // 루프 동작 확인용
 
-    // 면접 전(새 게임)이면 게임 시작 후 바로 시작 컷신 실행
-    if (!hasFinishedInterview) this.cutscene.play('intro_test');
+    // [수정] 면접 전(새 게임)이면 게임 시작 후 바로 입학 첫날 컷신 실행 (chapter1/classroomOpening.js)
+    if (!hasFinishedInterview) this.cutscene.play('intro_classroom');
   }
 
   // 퀘스트 진행 상황을 저장
@@ -148,7 +155,7 @@ export class Game {
 
   // 지금 맵과 플레이어 위치를 저장 (면접을 마친 뒤부터, 이어하기에서 사용)
   saveLocation() {
-        // 면접 전이거나 엔딩을 본 뒤에는 위치를 저장하지 않음 (엔딩 후에는 이어하기를 해도 졸업식장으로 돌아가지 않게)
+    // 면접 전이거나 엔딩을 본 뒤에는 위치를 저장하지 않음 (엔딩 후에는 이어하기를 해도 졸업식장으로 돌아가지 않게)
     if (this.playerData.route === null || this.playerData.records.ending_done) return;
 
     this.playerData.location = {

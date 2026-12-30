@@ -15,7 +15,7 @@ import { contestHall } from './maps/contestHall.js';
 import { songdoBeach } from './maps/songdoBeach.js';
 import { graduationHall } from './maps/graduationHall.js';
 
-export const startMapId = 'mapA'; // 게임을 시작하는 맵
+export const startMapId = 'classroom'; // [수정] 게임을 시작하는 맵 (1학년 6반 교실)
 
 export const maps = {
   mapA,
