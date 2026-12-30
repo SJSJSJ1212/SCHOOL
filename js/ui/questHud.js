@@ -1,7 +1,7 @@
 // 퀘스트 화면 표시: 현재 목표(오른쪽 위, 진행도 포함), 퀘스트 완료 메시지(가운데)
 // QuestManager를 직접 쓰지 않고 이벤트만 듣는다
 import { questProgress } from '../data/questProgress.js';
-import { createElement } from '/js/ui/modal.js';
+import { createElement } from './modal.js';
 
 export class QuestHud {
   // getRecords: 진행도를 세는 데 쓰는 스토리 기록(records)을 돌려주는 함수

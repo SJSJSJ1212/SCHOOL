@@ -1,5 +1,5 @@
 // 제작진 창: 엔딩 크레딧과 같은 내용(data/credits.js)을 보여 줌
-import { Modal, createElement } from '/js/ui/modal.js';
+import { Modal, createElement } from './modal.js';
 import { credits } from '../data/credits.js';
 
 export function openCredits(container) {

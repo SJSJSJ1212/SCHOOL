@@ -1,5 +1,5 @@
 // 설정 창: BGM / 효과음 볼륨, 전체화면, UI 크기 (타이틀 화면과 ESC 메뉴에서 함께 사용)
-import { Modal, createElement } from '/js/ui/modal.js';
+import { Modal, createElement } from './modal.js';
 
 const UI_SIZES = [
   { value: 'small', label: '작게' },
