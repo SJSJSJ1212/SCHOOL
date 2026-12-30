@@ -1,6 +1,7 @@
-// 자동 이동: 플레이어 / NPC를 지정한 칸까지 직선으로 이동
-// 데이터: { type: 'movePlayer', to: { col, row }, speed?: 120, instant?: false }
-//         { type: 'moveNpc', npcId: 'id', to: { col, row }, speed?, instant? }
+// 자동 이동: 플레이어 / NPC를 지정한 칸까지 상/하/좌/우로만 이동 (대각선 없음)
+// 데이터: { type: 'movePlayer', to: { col, row }, speed?: 120, instant?: false, first?: 'y' }
+//         { type: 'moveNpc', npcId: 'id', to: { col, row }, speed?, instant?, first? }
+// first: 꺾어서 가야 할 때 먼저 움직일 방향. 'y'(기본, 상하 먼저) / 'x'(좌우 먼저)
 // instant: true면 이동 없이 바로 그 위치에 놓음
 // 컷신 중에는 벽/오브젝트 충돌을 확인하지 않으므로, 경로는 데이터에서 비워 둘 것
 import { Action } from './action.js';
@@ -30,17 +31,19 @@ class MoveAction extends Action {
   update(deltaTime) {
     if (this.finished) return;
 
-    const dx = this.targetX - this.entity.x;
-    const dy = this.targetY - this.entity.y;
-    const distance = Math.hypot(dx, dy);
+    // 한 번에 한 축만 움직임: 먼저 갈 축이 끝나면 나머지 축으로 이동
     const step = (this.params.speed ?? DEFAULT_SPEED) * deltaTime;
+    const [first, second] = this.params.first === 'x' ? ['x', 'y'] : ['y', 'x'];
+    const axis = this.entity[first] !== this.targetOf(first) ? first : second;
+    const remaining = this.targetOf(axis) - this.entity[axis];
 
-    if (distance <= step) {
-      this.skip(); // 도착
-      return;
-    }
-    this.entity.x += (dx / distance) * step;
-    this.entity.y += (dy / distance) * step;
+    if (Math.abs(remaining) <= step) this.entity[axis] = this.targetOf(axis);
+    else this.entity[axis] += Math.sign(remaining) * step;
+    if (this.entity.x === this.targetX && this.entity.y === this.targetY) this.skip(); // 도착
+  }
+
+  targetOf(axis) {
+    return axis === 'x' ? this.targetX : this.targetY;
   }
 
   // 목표 위치에 바로 놓고 끝냄

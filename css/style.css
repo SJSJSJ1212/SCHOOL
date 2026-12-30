@@ -1,7 +1,51 @@
+/* ==========================================================================
+   디자인 시스템 (토큰)
+   색 / 여백 / 모서리 / 그림자 / 속도는 모두 여기에서만 정함. 전체 느낌을 바꾸려면 이 부분만 수정
+   캔버스에 그리는 UI(말풍선, 미니게임)의 색은 js/ui/theme.js에서 같은 값으로 맞춤
+   ========================================================================== */
+:root {
+  /* 타이틀 배경: 이미지를 쓰려면 none 대신 url("../assets/title.png") 처럼 입력 */
+  --title-image: none;
+  --title-color: #1b1b24;
+
+  /* 색 */
+  --ink: #2b303b;                              /* 기본 글씨 (짙은 회색) */
+  --ink-soft: #596170;                         /* 보조 글씨 */
+  --blue: #1f57c3;                             /* 강조 */
+  --blue-soft: rgba(47, 111, 228, 0.14);       /* 강조 배경 */
+  --green: #1c7a45;                            /* 성공 */
+  --orange: #a84f0a;                           /* 경고 */
+  --red: #c02f2f;                              /* 실패 */
+
+  /* 유리 패널 (투명도 약 20~30%) */
+  --glass: rgba(255, 255, 255, 0.74);
+  --glass-strong: rgba(255, 255, 255, 0.8);    /* 오래 읽는 곳: 대화창, 메뉴 */
+  --glass-item: rgba(255, 255, 255, 0.34);     /* 패널 안의 버튼, 선택지 */
+  --glass-item-hover: rgba(255, 255, 255, 0.85);
+  --glass-line: rgba(255, 255, 255, 0.75);
+  --glass-blur: blur(14px) saturate(1.25);
+  --shadow: 0 0.4em 1.6em rgba(20, 26, 44, 0.18);
+  --dim: rgba(18, 22, 36, 0.42);               /* 메뉴 뒤의 어두운 막 */
+
+  /* 속도 */
+  --fast: 140ms;                               /* 버튼, 선택 */
+  --base: 240ms;                               /* 패널이 나타나고 사라짐 */
+  --slow: 600ms;                               /* 챕터 글자 */
+  --ease: cubic-bezier(0.22, 0.8, 0.36, 1);
+
+  /* Pretendard가 없으면(인터넷 연결 없음 등) 컴퓨터의 한글 고딕을 사용 */
+  --font: 'Pretendard Variable', Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Noto Sans CJK KR', 'Malgun Gothic', sans-serif;
+}
+
 * {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
+}
+
+/* display 지정이 hidden 속성보다 우선하지 않게 함 */
+[hidden] {
+  display: none !important;
 }
 
 body {
@@ -14,104 +58,624 @@ body {
 
 #game-container {
   position: relative;
+  overflow: hidden;
   /* 창 크기에 맞춰 줄어들되 4:3 비율 유지 */
   width: min(960px, 100vw, 133.33vh);
   aspect-ratio: 4 / 3;
-  container-type: inline-size; /* 글자 크기를 화면 크기에 맞춤(cqw) */
+  container-type: inline-size;
+  color: var(--ink);
+  font-family: var(--font);
+  word-break: keep-all; /* 한글을 단어 단위로 줄바꿈 */
+
+  /* 크기 단위: 화면 폭의 1% x UI 크기 설정. 모든 UI의 글자/여백은 이 값의 배수 */
+  --ui-scale: 1;
+  --u: calc(1cqw * var(--ui-scale));
+  --gap-s: calc(var(--u) * 0.8);
+  --gap-m: calc(var(--u) * 1.6);
+  --gap-l: calc(var(--u) * 2.8);
+  --edge: calc(1cqw * 2);                      /* 화면 가장자리와의 간격 */
+  --radius: calc(var(--u) * 1.6);              /* 패널 */
+  --radius-s: calc(var(--u) * 0.9);            /* 버튼, 선택지 */
+  --text-s: calc(var(--u) * 1.7);
+  --text-m: calc(var(--u) * 2.1);
+  --text-l: calc(var(--u) * 2.5);              /* 대사 */
+  --text-xl: calc(var(--u) * 3.2);
+}
+
+#game-container[data-ui-size='small'] { --ui-scale: 0.88; }
+#game-container[data-ui-size='large'] { --ui-scale: 1.15; }
+
+:fullscreen #game-container {
+  width: min(100vw, 133.33vh);
 }
 
 #game-canvas {
   display: block;
   width: 100%;
   height: 100%;
-  image-rendering: pixelated;
 }
 
+/* ==========================================================================
+   공통 부품
+   ========================================================================== */
+.glass {
+  background: var(--glass);
+  border: 1px solid var(--glass-line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
+
+.glass-strong {
+  background: var(--glass-strong);
+}
+
+/* 모든 버튼: 올리면 살짝 커지고 밝아짐 -> 누르면 살짝 눌림 */
+.button {
+  padding: var(--gap-s) var(--gap-m);
+  background: var(--glass-item);
+  border: 1px solid var(--glass-line);
+  border-radius: var(--radius-s);
+  color: var(--ink);
+  font: 600 var(--text-m) / 1.5 var(--font);
+  cursor: pointer;
+  transition: transform var(--fast) var(--ease), background var(--fast) var(--ease),
+    color var(--fast) var(--ease), box-shadow var(--fast) var(--ease);
+}
+
+/* 마우스를 올리면 그 버튼이 선택되므로(modal.js, titleScreen.js) 강조되는 버튼은 항상 하나 */
+.button.selected,
+.modal .button:focus,
+.name-panel .button:hover,
+.name-panel .button:focus-visible {
+  background: var(--glass-item-hover);
+  color: var(--blue);
+  transform: scale(1.03);
+  outline: none;
+}
+
+.button:active {
+  transform: scale(0.98);
+}
+
+/* ==========================================================================
+   화면 고정 정보 (컷신, 미니게임 중에는 숨김)
+   ========================================================================== */
+.hud {
+  transition: opacity var(--base) var(--ease);
+}
+
+#game-container[data-mode='cutscene'] .hud {
+  opacity: 0;
+}
+
+/* 이름과 현재 장소: 왼쪽 위 */
+.player-name {
+  position: absolute;
+  left: var(--edge);
+  top: var(--edge);
+  display: flex;
+  align-items: baseline;
+  gap: var(--gap-s);
+  padding: var(--gap-s) var(--gap-m);
+  font-size: var(--text-m);
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.player-place {
+  color: var(--ink-soft);
+  font-size: var(--text-s);
+  font-weight: 500;
+}
+
+/* 현재 목표: 오른쪽 위 */
+.quest-objective {
+  position: absolute;
+  right: var(--edge);
+  top: var(--edge);
+  width: max-content;
+  max-width: calc(var(--u) * 33);
+  padding: calc(var(--u) * 1.1) var(--gap-m);
+  line-height: 1.45;
+}
+
+.quest-label {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--gap-l);
+  color: var(--ink-soft);
+  font-size: var(--text-s);
+  font-weight: 600;
+}
+
+.quest-count {
+  color: var(--blue);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.quest-title {
+  font-size: var(--text-m);
+  font-weight: 700;
+}
+
+.quest-text {
+  color: var(--ink-soft);
+  font-size: var(--text-s);
+}
+
+/* 퀘스트 완료: 화면 가운데 */
+.quest-clear {
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  z-index: 40;
+  padding: var(--gap-m) calc(var(--u) * 4);
+  text-align: center;
+  pointer-events: none;
+  animation: quest-clear 2.2s var(--ease) both;
+}
+
+.quest-clear-title {
+  color: var(--green);
+  font-size: var(--text-xl);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+
+.quest-clear-name {
+  color: var(--ink-soft);
+  font-size: var(--text-m);
+  font-weight: 600;
+}
+
+@keyframes quest-clear {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.92); }
+  12% { opacity: 1; transform: translate(-50%, -50%) scale(1.04); }
+  22%, 80% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(0.97); }
+}
+
+/* 저장 알림: 오른쪽 아래 */
+.notice {
+  position: absolute;
+  right: var(--edge);
+  bottom: var(--edge);
+  z-index: 80;
+  padding: var(--gap-s) var(--gap-m);
+  font-size: var(--text-s);
+  font-weight: 600;
+  opacity: 0;
+  transform: translateY(0.5em);
+  pointer-events: none;
+  transition: opacity var(--base) var(--ease), transform var(--base) var(--ease);
+}
+
+.notice.visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* 대화창이나 선택지를 가리지 않게 대화 중에는 숨김 (메뉴에서 저장했을 때는 보임) */
+#game-container:has(> .dialogue-box:not([hidden])):not(:has(> .modal)) > .notice {
+  opacity: 0;
+}
+
+.notice.warning {
+  color: var(--orange);
+}
+
+/* ==========================================================================
+   대화창과 선택지
+   ========================================================================== */
 .dialogue-box {
   position: absolute;
-  left: 3%;
-  right: 3%;
-  bottom: 3%;
-  min-height: 27%;
-  padding: 2cqw 3cqw;
-  background: rgba(16, 18, 40, 0.92);
-  border: 0.4cqw solid #ffffff;
-  border-radius: 1cqw;
-  color: #ffffff;
-  font-family: sans-serif;
-  font-size: 2.5cqw;
-  line-height: 1.6;
+  left: var(--edge);
+  right: var(--edge);
+  bottom: var(--edge);
+  z-index: 20;
+  min-height: calc(var(--u) * 16);
+  padding: calc(var(--u) * 2) calc(var(--u) * 3) calc(var(--u) * 2.4);
+  font-size: var(--text-l);
+  font-weight: 500;
+  line-height: 1.65;
+  animation: rise var(--base) var(--ease);
 }
 
 .dialogue-speaker {
-  color: #fde68a;
-  font-weight: bold;
-  margin-bottom: 0.5cqw;
+  margin-bottom: calc(var(--u) * 0.4);
+  color: var(--blue);
+  font-size: var(--text-m);
+  font-weight: 700;
+}
+
+.dialogue-speaker:empty {
+  display: none; /* 해설은 이름 줄 없이 표시 */
 }
 
 .dialogue-choices {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 0.6);
+  margin: var(--gap-s) 0 var(--gap-m);
   list-style: none;
 }
 
-.dialogue-choices li::before {
-  content: '';
-  display: inline-block;
-  width: 3cqw; /* 화살표 자리를 비워 글자가 흔들리지 않게 */
+.dialogue-choices:empty {
+  display: none;
+}
+
+.dialogue-choices li {
+  padding: calc(var(--u) * 0.6) var(--gap-m);
+  background: var(--glass-item);
+  border: 1px solid var(--glass-line);
+  border-radius: var(--radius-s);
+  font-size: calc(var(--u) * 2.3);
+  line-height: 1.5;
+  cursor: pointer;
+  transition: background var(--fast) var(--ease), color var(--fast) var(--ease), box-shadow var(--fast) var(--ease);
 }
 
 .dialogue-choices li.selected {
-  color: #fde68a;
+  background: var(--glass-item-hover);
+  color: var(--blue);
+  font-weight: 600;
+  box-shadow: inset 0.22em 0 0 var(--blue);
 }
 
-.dialogue-choices li.selected::before {
-  content: '▶';
+.dialogue-choices li:active {
+  background: #ffffff;
 }
 
 .dialogue-hint {
   position: absolute;
-  right: 2cqw;
-  bottom: 1cqw;
-  font-size: 1.8cqw;
-  opacity: 0.7;
+  right: calc(var(--u) * 2.2);
+  bottom: calc(var(--u) * 1);
+  color: var(--ink-soft);
+  font-size: calc(var(--u) * 1.5);
 }
 
-/* 현재 목표: 좌측 상단 (임시 디버그 글씨 아래) */
-.quest-objective {
+/* 다음 화살표: 작게 위아래로 움직임 */
+.dialogue-hint.next::after {
+  content: '';
+  display: inline-block;
+  width: 0.62em;
+  height: 0.62em;
+  margin-left: 0.7em;
+  border: solid var(--blue);
+  border-width: 0 0.16em 0.16em 0;
+  transform: translateY(-0.2em) rotate(45deg);
+  animation: next-arrow 1.2s ease-in-out infinite;
+}
+
+@keyframes next-arrow {
+  50% { transform: translateY(0.05em) rotate(45deg); }
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(0.4em); }
+}
+
+/* ==========================================================================
+   화면 막: 페이드와 챕터 글자 (컷신이 사용)
+   ========================================================================== */
+.screen-overlay {
   position: absolute;
-  left: 2%;
-  top: 19%;
-  padding: 1cqw 1.8cqw;
-  background: rgba(16, 18, 40, 0.85);
-  border: 0.3cqw solid #fde68a;
-  border-radius: 0.8cqw;
+  inset: 0;
+  z-index: 50; /* 다른 UI보다 위에 */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gap-m);
+  background: #000000;
   color: #ffffff;
-  font-family: sans-serif;
-  font-size: 2.2cqw;
-  line-height: 1.5;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none; /* 클릭을 막지 않음 */
 }
 
-.quest-label {
-  color: #fde68a;
-  font-size: 1.8cqw;
-  font-weight: bold;
+.screen-overlay-label,
+.screen-overlay-text,
+.screen-overlay-subtitle {
+  opacity: 0;
+  transition: opacity var(--slow) ease;
 }
 
-/* 퀘스트 완료 메시지: 위쪽 가운데 */
-.quest-toast {
+.screen-overlay-label.visible,
+.screen-overlay-text.visible,
+.screen-overlay-subtitle.visible {
+  opacity: 1;
+}
+
+.screen-overlay-label {
+  color: #9dbdf7;
+  font-size: var(--text-l);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+}
+
+.screen-overlay-text {
+  font-size: calc(var(--u) * 5.4);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.screen-overlay-subtitle {
+  font-size: var(--text-l);
+  opacity: 0;
+}
+
+.screen-overlay-subtitle.visible {
+  opacity: 0.75;
+}
+
+.screen-overlay-label:empty,
+.screen-overlay-subtitle:empty {
+  display: none;
+}
+
+/* ==========================================================================
+   메뉴 창 (ESC 메뉴, 설정, 제작진, 확인 창)
+   ========================================================================== */
+.modal {
   position: absolute;
-  top: 5%;
-  left: 50%;
-  transform: translateX(-50%);
-  padding: 1.2cqw 4cqw;
-  background: rgba(250, 204, 21, 0.95);
-  border-radius: 1cqw;
-  color: #1b1b24;
-  font-family: sans-serif;
-  font-size: 2.2cqw;
+  inset: 0;
+  z-index: 70; /* 타이틀 화면보다 위에 */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--dim);
+  animation: fade var(--base) var(--ease);
+}
+
+/* 위에 다른 창이 열려 있는 동안 */
+.modal.is-behind {
+  visibility: hidden;
+}
+
+.modal-panel {
+  width: calc(var(--u) * 42);
+  max-height: 92%;
+  padding: var(--gap-l);
+  overflow-y: auto;
+  animation: rise var(--base) var(--ease);
+}
+
+.modal-title {
+  margin-bottom: var(--gap-m);
+  font-size: var(--text-l);
+  font-weight: 700;
   text-align: center;
 }
 
-.quest-toast-title {
-  font-size: 3.2cqw;
-  font-weight: bold;
+.modal-text {
+  margin-bottom: var(--gap-m);
+  color: var(--ink-soft);
+  font-size: var(--text-m);
+  line-height: 1.6;
+  text-align: center;
+}
+
+.modal-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-s);
+}
+
+.modal-actions.row {
+  flex-direction: row;
+}
+
+.modal-actions.row .button {
+  flex: 1;
+}
+
+@keyframes fade {
+  from { opacity: 0; }
+}
+
+/* ----- 설정 ----- */
+.setting {
+  display: grid;
+  grid-template-columns: calc(var(--u) * 11) 1fr calc(var(--u) * 5);
+  align-items: center;
+  gap: var(--gap-s);
+  min-height: calc(var(--u) * 5);
+  font-size: var(--text-m);
+  font-weight: 600;
+}
+
+.setting + .modal-actions {
+  margin-top: var(--gap-m);
+}
+
+.setting-value {
+  color: var(--blue);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+/* 슬라이더: --value(0~100%)만큼 파란색으로 채움 */
+.slider {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  height: calc(var(--u) * 1);
+  background: linear-gradient(to right, var(--blue) var(--value), rgba(255, 255, 255, 0.6) var(--value));
+  border: 1px solid var(--glass-line);
+  border-radius: 99px;
+  cursor: pointer;
+}
+
+.slider::-webkit-slider-thumb {
+  appearance: none;
+  -webkit-appearance: none;
+  width: calc(var(--u) * 2.4);
+  height: calc(var(--u) * 2.4);
+  background: #ffffff;
+  border: none;
+  border-radius: 50%;
+  box-shadow: 0 0.1em 0.5em rgba(20, 26, 44, 0.35);
+  transition: transform var(--fast) var(--ease);
+}
+
+.slider::-moz-range-thumb {
+  width: calc(var(--u) * 2.4);
+  height: calc(var(--u) * 2.4);
+  background: #ffffff;
+  border: none;
+  border-radius: 50%;
+  box-shadow: 0 0.1em 0.5em rgba(20, 26, 44, 0.35);
+}
+
+.slider:hover::-webkit-slider-thumb {
+  transform: scale(1.1);
+}
+
+.slider:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
+}
+
+/* 여러 개 중 하나 고르기 (UI 크기, 전체화면) */
+.segment {
+  grid-column: 2 / -1;
+  display: flex;
+  gap: calc(var(--u) * 0.6);
+}
+
+.segment .button {
+  flex: 1;
+  padding: calc(var(--u) * 0.5) 0;
+  font-size: var(--text-s);
+}
+
+.modal .segment .button[aria-pressed='true'] {
+  background: var(--blue);
+  color: #ffffff;
+}
+
+/* 파란색으로 채워진 버튼에서도 어디를 고르는 중인지 보이게 */
+.modal .segment .button:focus {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+/* ----- 제작진 ----- */
+.credit {
+  margin-bottom: var(--gap-m);
+  font-size: var(--text-m);
+  line-height: 1.6;
+  text-align: center;
+}
+
+.credit-heading {
+  color: var(--blue);
+  font-size: var(--text-s);
+  font-weight: 700;
+}
+
+/* ==========================================================================
+   타이틀 화면과 이름 입력
+   ========================================================================== */
+.title-screen,
+.name-screen {
+  position: absolute;
+  inset: 0;
+  z-index: 60; /* 화면 막보다 위에 */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--u) * 5);
+  background: var(--title-image) center / cover no-repeat var(--title-color);
+  transition: opacity 0.4s var(--ease); /* titleScreen.js의 FADE_MS와 맞춤 */
+}
+
+.title-screen.fade-out {
+  opacity: 0;
+}
+
+.title-logo {
+  color: #ffffff;
+  font-size: calc(var(--u) * 6.6);
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-shadow: 0 0.08em 0.4em rgba(20, 26, 44, 0.35);
+}
+
+.title-menu {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 1.2);
+  width: calc(var(--u) * 28);
+}
+
+/* 배경 위에 바로 놓이는 버튼이라 패널과 같은 유리를 사용 */
+.title-menu .button {
+  padding: calc(var(--u) * 1.1) var(--gap-m);
+  background: var(--glass);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  font-size: calc(var(--u) * 2.3);
+}
+
+.title-menu .button.selected {
+  background: rgba(255, 255, 255, 0.92);
+}
+
+.title-dialog {
+  width: calc(var(--u) * 46);
+  padding: var(--gap-l);
+}
+
+.name-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-m);
+  width: calc(var(--u) * 42);
+  padding: calc(var(--u) * 3.6);
+  text-align: center;
+}
+
+.name-message {
+  font-size: var(--text-l);
+  font-weight: 700;
+}
+
+.name-input {
+  width: 100%;
+  padding: calc(var(--u) * 1.1) var(--gap-m);
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid var(--glass-line);
+  border-radius: var(--radius-s);
+  color: var(--ink);
+  font: 600 var(--text-l) / 1.5 var(--font);
+  text-align: center;
+  transition: background var(--fast) var(--ease), box-shadow var(--fast) var(--ease);
+}
+
+.name-input:focus {
+  background: #ffffff;
+  outline: none;
+  box-shadow: 0 0 0 2px var(--blue);
+}
+
+/* 움직임을 줄이도록 설정한 사용자 */
+@media (prefers-reduced-motion: reduce) {
+  .button,
+  .button.selected,
+  .modal .button:focus,
+  .button:active {
+    transform: none;
+  }
+
+  .dialogue-hint.next::after {
+    animation: none;
+  }
 }

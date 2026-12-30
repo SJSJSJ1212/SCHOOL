@@ -1,5 +1,6 @@
 // 문: 다른 맵으로 이동
 import { Interactable } from '../interactable.js';
+import { audio } from '../../audio/audioManager.js';
 
 export class Door extends Interactable {
   // data: to(이동할 맵 id), spawn(도착 위치, 생략하면 그 맵의 playerStart)
@@ -10,6 +11,6 @@ export class Door extends Interactable {
   }
 
   interact({ scene, player }) {
-    scene.load(this.to, this.spawn, player);
+    if (scene.load(this.to, this.spawn, player)) audio.playSe('door');
   }
 }

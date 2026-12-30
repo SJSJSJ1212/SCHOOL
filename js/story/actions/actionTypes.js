@@ -7,6 +7,15 @@ import { CameraFocusAction } from './cameraFocusAction.js';
 import { QuestStartAction, QuestCompleteAction } from './questActions.js';
 import { ProgressAction } from './progressAction.js';
 import { SceneTransitionAction } from './sceneTransitionAction.js';
+import { JoinClubAction, RejectClubAction } from './clubActions.js';
+import { SetRecordAction } from './recordAction.js';
+import { FadeOutAction, FadeInAction, ShowTitleAction } from './screenActions.js';
+import { BranchAction } from './branchAction.js';
+import { MiniGameAction } from './miniGameAction.js';
+import { GiveItemAction } from './itemAction.js';
+import { CreditsAction } from './creditsAction.js';
+import { ReturnToTitleAction } from './returnToTitleAction.js';
+import { BgmAction, SeAction } from './soundActions.js';
 
 export const actionTypes = {
   dialogue: DialogueAction,
@@ -18,4 +27,17 @@ export const actionTypes = {
   questComplete: QuestCompleteAction,
   progress: ProgressAction,
   sceneTransition: SceneTransitionAction,
+  joinClub: JoinClubAction,
+  rejectClub: RejectClubAction,
+  setRecord: SetRecordAction,
+  fadeOut: FadeOutAction,
+  fadeIn: FadeInAction,
+  showTitle: ShowTitleAction,
+  branch: BranchAction,
+  miniGame: MiniGameAction,
+  giveItem: GiveItemAction,
+  credits: CreditsAction,
+  returnToTitle: ReturnToTitleAction,
+  bgm: BgmAction,
+  se: SeAction,
 };

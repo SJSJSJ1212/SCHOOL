@@ -49,6 +49,23 @@ export class QuestManager {
     return this.getQuest(this.trackedId);
   }
 
+  // 저장용: 퀘스트 id -> 상태
+  getStates() {
+    return { ...this.states };
+  }
+
+  // 저장된 상태를 되살림 (데이터에 없는 퀘스트 id나 알 수 없는 상태는 무시)
+  // 시작/완료 이벤트는 내보내지 않고, 화면에 표시할 퀘스트만 다시 알림
+  restore(saved) {
+    for (const [id, state] of Object.entries(saved ?? {})) {
+      if (id in this.quests && Object.values(QuestState).includes(state)) this.states[id] = state;
+    }
+
+    const activeIds = Object.keys(this.quests).filter((id) => this.states[id] === QuestState.ACTIVE);
+    const mainIds = activeIds.filter((id) => this.quests[id].type === 'main');
+    this.setTracked(mainIds.at(-1) ?? activeIds.at(-1) ?? null);
+  }
+
   // 퀘스트 시작 (잠김 상태일 때만)
   start(id) {
     if (!(id in this.quests)) {
