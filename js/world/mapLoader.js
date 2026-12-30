@@ -3,6 +3,7 @@ import { TileMap } from './map.js';
 import { NPC } from './npc.js';
 import { objectTypes } from './objects/objectTypes.js';
 import { tileTypes } from '../data/tiles.js';
+import { mapThemes } from '../data/mapThemes.js';
 
 export class MapLoader {
   constructor(maps, characters) {
@@ -25,7 +26,7 @@ export class MapLoader {
 
     return {
       name: data.name,
-      map: new TileMap(data), // 충돌은 타일 종류에서 자동 생성
+      map: new TileMap(data, mapThemes[mapId]), // 충돌은 타일 종류에서 자동 생성
       interactables: this.createInteractables(data),
       exits: data.exits ?? [],
       playerStart: data.playerStart,
@@ -85,4 +86,4 @@ export class MapLoader {
       }
     }
   }
-}
+}

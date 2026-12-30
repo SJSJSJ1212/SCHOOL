@@ -1,8 +1,14 @@
 // 타일맵: 맵 데이터의 타일 글자를 타일 종류로 바꿔 보관하고 그림
 import { tileTypes } from '../data/tiles.js';
+import { defaultTheme } from '../data/mapThemes.js';
+import { WALL_HEIGHT, paintMap } from './tilePainter.js';
 
 export class TileMap {
-  constructor(mapData) {
+  // theme: 바닥과 벽의 분위기 (data/mapThemes.js)
+  constructor(mapData, theme = defaultTheme) {
+    this.data = mapData;
+    this.theme = theme;
+    this.wallHeight = WALL_HEIGHT; // 카메라가 맵 위쪽 벽까지 보여 주는 데 사용
     this.tileSize = mapData.tileSize;
     this.columns = mapData.columns;
     this.rows = mapData.rows;
@@ -22,20 +28,16 @@ export class TileMap {
   }
 
   render(ctx, camera) {
-    const size = this.tileSize;
+    this.image ??= paintMap(this.data, this.theme); // 처음 보일 때 한 번만 그려 둠
 
-    // 화면에 보이는 타일만 그림
-    const startCol = Math.floor(camera.x / size);
-    const startRow = Math.floor(camera.y / size);
-    const endCol = Math.min(this.columns - 1, Math.floor((camera.x + camera.width) / size));
-    const endRow = Math.min(this.rows - 1, Math.floor((camera.y + camera.height) / size));
-
-    for (let row = startRow; row <= endRow; row++) {
-      for (let col = startCol; col <= endCol; col++) {
-        const { colors } = this.grid[row][col];
-        ctx.fillStyle = colors[(row + col) % colors.length];
-        ctx.fillRect(col * size, row * size, size, size);
-      }
-    }
+    // 화면에 보이는 부분만 그림. 그림의 맨 위는 벽이라 맵 좌표로는 -WALL_HEIGHT부터 시작
+    const x = Math.round(camera.x);
+    const y = Math.round(camera.y);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(
+      this.image,
+      x, y + WALL_HEIGHT, camera.width, camera.height,
+      x, y, camera.width, camera.height,
+    );
   }
-}
+}

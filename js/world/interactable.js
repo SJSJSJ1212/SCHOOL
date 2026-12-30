@@ -1,4 +1,5 @@
 import { font } from '../ui/theme.js';
+import { objectPainters } from './tilePainter.js';
 
 // 상호작용 가능한 모든 오브젝트의 부모 클래스
 // 새 오브젝트는 이 클래스를 상속하고 interact()만 구현하면 동작함
@@ -27,17 +28,36 @@ export class Interactable {
     console.warn(`[${this.type}:${this.id}] interact()가 구현되지 않았습니다.`);
   }
 
-  render(ctx) {
+  // 안내 문구를 띄울 높이 (그림이 큰 NPC는 다르게 구함)
+  get hintTop() {
+    return this.y;
+  }
+
+  renderBody(ctx) {
+    const paint = objectPainters[this.type];
+    if (paint) return paint(ctx, this.x, this.y);
+
     ctx.fillStyle = this.color;
     ctx.fillRect(this.x, this.y, this.width, this.height);
+  }
 
+  render(ctx) {
+    this.renderBody(ctx);
+    this.renderLabel(ctx);
+  }
+
+  renderLabel(ctx) {
     if (this.label) {
       ctx.save();
       ctx.fillStyle = '#ffffff';
-      ctx.font = font(12, 600);
+      ctx.font = font(12, 700);
       ctx.textAlign = 'center';
+      ctx.lineJoin = 'round'; // 밝은 바닥에서도 읽히도록 어두운 테두리를 두름
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = 'rgba(43, 36, 48, 0.85)';
+      ctx.strokeText(this.label, this.x + this.width / 2, this.y + this.height + 14);
       ctx.fillText(this.label, this.x + this.width / 2, this.y + this.height + 14);
       ctx.restore();
     }
   }
-}
+}

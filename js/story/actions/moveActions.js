@@ -1,6 +1,6 @@
 // 자동 이동: 플레이어 / NPC를 지정한 칸까지 상/하/좌/우로만 이동 (대각선 없음)
 // 데이터: { type: 'movePlayer', to: { col, row }, speed?: 120, instant?: false, first?: 'y' }
-//         { type: 'moveNpc', npcId: 'id', to: { col, row }, speed?, instant?, first? }
+//         { type: 'moveNpc', npcId: 'id', to: { col, row }, speed?, instant?, first?, facing?: 'down' }
 // first: 꺾어서 가야 할 때 먼저 움직일 방향. 'y'(기본, 상하 먼저) / 'x'(좌우 먼저)
 // instant: true면 이동 없이 바로 그 위치에 놓음
 // 컷신 중에는 벽/오브젝트 충돌을 확인하지 않으므로, 경로는 데이터에서 비워 둘 것
@@ -63,6 +63,12 @@ export class MovePlayerAction extends MoveAction {
 }
 
 export class MoveNPCAction extends MoveAction {
+  // 도착하면 facing(기본: 정면) 방향을 보고 섬
+  skip() {
+    super.skip();
+    if (this.entity) this.entity.restFacing = this.params.facing ?? 'down';
+  }
+
   findEntity() {
     const npc = this.context.scene.interactables.find(
       (object) => object.id === this.params.npcId
@@ -70,4 +76,4 @@ export class MoveNPCAction extends MoveAction {
     if (!npc) console.warn(`컷신: 현재 맵에서 NPC를 찾을 수 없습니다: ${this.params.npcId}`);
     return npc ?? null;
   }
-}
+}

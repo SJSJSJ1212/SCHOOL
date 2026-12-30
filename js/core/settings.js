@@ -6,6 +6,7 @@ const DEFAULTS = {
   bgm: 70, // BGM 볼륨 (0 ~ 100)
   sfx: 70, // 효과음 볼륨 (0 ~ 100)
   uiSize: 'normal', // 'small' / 'normal' / 'large'
+  graphics: 'high', // 'high'(3D) / 'basic'(2D, 느린 컴퓨터용)
 };
 
 export class Settings {
@@ -53,4 +54,4 @@ export class Settings {
       console.warn('설정을 저장하지 못했습니다.', error);
     }
   }
-}
+}
