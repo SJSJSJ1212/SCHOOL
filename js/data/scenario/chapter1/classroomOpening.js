@@ -20,7 +20,7 @@ export const dialogues = {
 
   // 친구들의 자기소개 (퀘스트 meet_classmates 진행 중에 말을 걸면 나옴, classroom.js)
   intro_taehun: [
-    ...say('태훈', '안녕! 난 태훈이다. 앞으로 잘 부탁한다!'),
+    ...say('태훈', '안녕! 난 태훈이여. 강대표라 불러. 앞으로 잘 부탁한다!'),
     ...say('태훈', '{playerName:vocative}, 같은 반이니까 금방 친해질 거다. 점심 같이 먹자!'),
   ],
   intro_chanhwan: [
@@ -28,12 +28,12 @@ export const dialogues = {
     ...say('찬환', '{playerName:vocative}, 우리 친하게 지내자. 밥 먹을 때 불러라!'),
   ],
   intro_boseong: [
-    ...say('보성', '난 보성이야. 얼굴은 완벽한데 성격도 좋아.'),
-    ...say('보성', '{playerName:vocative}, 우리 곧 친해질 것 같은데? 잘 부탁해!'),
+    ...say('보성', '난 보성이야. 얼굴은 완벽한데 키 정병이있어.'),
+    ...say('보성', '{playerName:vocative}, 마치고 라파할래? 아~ 라면파티알지ㅋㅋ'),
   ],
   intro_seongju: [
-    ...say('성주', '...어, 난 성주야. 낯을 좀 가려서...'),
-    ...say('성주', '그래도 {playerName:vocative}, 앞으로 천천히 친해지면 좋겠다.'),
+    ...say('성주', '난 성주라고한다, 잘안부탁해ㅋ'),
+    ...say('성주', '3년간 잘 지내던가 해보자.'),
   ],
 
   // 모두 만난 뒤 구익쌤의 안내
