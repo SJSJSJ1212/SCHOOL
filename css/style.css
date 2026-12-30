@@ -27,6 +27,7 @@ body {
   image-rendering: pixelated;
 }
 
+/* ===== 대화창 ===== */
 .dialogue-box {
   position: absolute;
   left: 3%;
@@ -75,6 +76,7 @@ body {
   opacity: 0.7;
 }
 
+/* ===== 화면 고정 UI ===== */
 /* 플레이어 이름: 좌측 상단에 항상 표시 */
 .player-name {
   position: absolute;
@@ -131,7 +133,7 @@ body {
   font-weight: bold;
 }
 
-/* 이름 입력 화면: 게임 화면 전체를 덮음 */
+/* ===== 이름 입력 화면: 게임 화면 전체를 덮음 ===== */
 .name-screen {
   position: absolute;
   inset: 0;
@@ -181,16 +183,19 @@ body {
 }
 
 .name-button:hover {
-background: #fcd34d;
+  background: #fcd34d;
 }
-/* 화면 막: 페이드와 학기 전환 글자 (컷신이 사용) */
+
+/* ===== 화면 막: 페이드와 챕터 전환 글자 (컷신이 사용) ===== */
 .screen-overlay {
   position: absolute;
   inset: 0;
   z-index: 50; /* 다른 UI보다 위에 */
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 1.5cqw;
   background: #000000;
   opacity: 0;
   pointer-events: none; /* 클릭을 막지 않음 */
@@ -202,10 +207,104 @@ background: #fcd34d;
   font-size: 6cqw;
   font-weight: bold;
   letter-spacing: 0.4cqw;
+  text-align: center;
   opacity: 0;
   transition: opacity 0.6s;
 }
 
-.screen-overlay-text.visible {
+.screen-overlay-subtitle {
+  color: #ffffff;
+  font-family: sans-serif;
+  font-size: 3cqw;
+  text-align: center;
+  opacity: 0;
+  transition: opacity 0.6s;
+}
+
+.screen-overlay-text.visible,
+.screen-overlay-subtitle.visible {
   opacity: 1;
+}
+
+/* ===== 타이틀 화면 ===== */
+.title-screen {
+  position: absolute;
+  inset: 0;
+  z-index: 60; /* 화면 막보다 위에 */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5cqw;
+  background: #1b1b24;
+  color: #ffffff;
+  font-family: sans-serif;
+  opacity: 1;
+  transition: opacity 0.4s;
+}
+
+/* display 지정이 hidden 속성보다 우선하지 않게 함 */
+.title-screen[hidden],
+.title-menu[hidden],
+.title-dialog[hidden] {
+  display: none;
+}
+
+.title-screen.fade-out {
+  opacity: 0;
+}
+
+.title-logo {
+  font-size: 7cqw;
+  letter-spacing: 0.8cqw;
+}
+
+.title-menu,
+.title-dialog {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5cqw;
+}
+
+.title-dialog-text {
+  font-size: 3cqw;
+}
+
+.title-dialog-sub {
+  margin-bottom: 1.5cqw;
+  color: #bbbbcc;
+  font-size: 2.2cqw;
+}
+
+.title-dialog-row {
+  display: flex;
+  gap: 4cqw;
+}
+
+.title-button {
+  min-width: 22cqw;
+  padding: 0.8cqw 2cqw;
+  background: transparent;
+  border: none;
+  color: #aaaabb;
+  font-family: sans-serif;
+  font-size: 3cqw;
+  cursor: pointer;
+}
+
+/* 선택 중인 항목: 강조 + 앞에 화살표 */
+.title-button.selected {
+  color: #fde68a;
+}
+
+.title-button.selected::before {
+  content: '▶ ';
+}
+
+.title-notice {
+  position: absolute;
+  bottom: 12%;
+  color: #ff9e9e;
+  font-size: 2.4cqw;
 }

@@ -1,11 +1,22 @@
 // 저장/불러오기: 브라우저 localStorage에 저장 (같은 브라우저에서 유지됨)
-// 저장 데이터 예: { playerName: '철수', club: 'hanryuae', appliedClub: 'hanryuae', route: 'club' }
-// 예전 저장(이름만 있거나, club / rejectedClubs 형식)도 그대로 불러올 수 있음
+// 저장 데이터 예: { playerName: '철수', club: 'hanryuae', appliedClub: 'hanryuae', route: 'club',
+//                   records: { midterm: { tutor: 'seongju', score: 100 } }, questStates: { midterm: 'active' },
+//                   location: { mapId: 'classroom', x: 120, y: 200 } }
+// 예전 저장(이름만 있거나, club / rejectedClubs / location 없는 형식)도 그대로 불러올 수 있음
 import { PlayerData } from './playerData.js';
 
 const SAVE_KEY = 'school-game-save';
 
+function isPlainObject(value) {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
 export class SaveManager {
+  // 저장 데이터가 있는지 (이어하기로 불러올 수 있는지)
+  hasSave() {
+    return this.loadPlayer() !== null;
+  }
+
   // 저장된 플레이어 정보를 PlayerData로 반환 (저장이 없거나 손상되었으면 null)
   loadPlayer() {
     const saved = this.read();
@@ -17,6 +28,18 @@ export class SaveManager {
     if (typeof saved.club === 'string') playerData.club = saved.club;
     if (typeof saved.appliedClub === 'string') playerData.appliedClub = saved.appliedClub;
     if (saved.route === 'club' || saved.route === 'rejected') playerData.route = saved.route;
+    if (isPlainObject(saved.records)) playerData.records = saved.records;
+    if (isPlainObject(saved.questStates)) playerData.questStates = saved.questStates;
+
+    const location = saved.location;
+    if (
+      isPlainObject(location) &&
+      typeof location.mapId === 'string' &&
+      Number.isFinite(location.x) &&
+      Number.isFinite(location.y)
+    ) {
+      playerData.location = { mapId: location.mapId, x: location.x, y: location.y };
+    }
 
     // 이전 단계 저장 호환: 지원/루트 정보가 없으면 가입(club)과 불합격(rejectedClubs) 기록으로 채움
     if (playerData.appliedClub === null) {
@@ -37,6 +60,9 @@ export class SaveManager {
       club: playerData.club,
       appliedClub: playerData.appliedClub,
       route: playerData.route,
+      records: playerData.records,
+      questStates: playerData.questStates,
+      location: playerData.location,
     });
   }
 

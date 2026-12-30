@@ -1,7 +1,8 @@
 // 화면 연출: 천천히 검게(fadeOut) / 천천히 밝게(fadeIn) / 화면 가운데에 큰 글자 표시(showTitle)
 // 데이터: { type: 'fadeOut', duration: 2 }   duration은 초 (생략하면 1.5초)
 //         { type: 'fadeIn', duration: 2 }
-//         { type: 'showTitle', text: '1학년 - 2학기', duration: 2.5 }   (생략하면 2.5초)
+//         { type: 'showTitle', text: '1학년 - 2학기', subtitle: '<축제 시즌>', duration: 3 }
+//           subtitle은 생략 가능, duration은 생략하면 2.5초
 import { Action } from './action.js';
 
 const DEFAULT_FADE_SECONDS = 1.5;
@@ -58,7 +59,7 @@ export class FadeInAction extends FadeAction {
 export class ShowTitleAction extends Action {
   start() {
     this.elapsed = 0;
-    this.context.overlay.showText(this.params.text);
+    this.context.overlay.showText(this.params.text, this.params.subtitle);
   }
 
   update(deltaTime) {

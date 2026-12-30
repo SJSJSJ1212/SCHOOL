@@ -14,12 +14,12 @@ import { CutsceneManager } from '../story/cutscene.js';
 import { DialogueBox } from '../ui/dialogueBox.js';
 import { QuestHud } from '../ui/questHud.js';
 import { PlayerNameHud } from '../ui/playerNameHud.js';
+import { ScreenOverlay } from '../ui/screenOverlay.js';
 import { maps, startMapId } from '../data/maps.js';
 import { characters } from '../data/characters.js';
 import { dialogues } from '../data/dialogues.js';
 import { quests } from '../data/quests.js';
 import { cutscenes } from '../data/cutscenes.js';
-import { ScreenOverlay } from '../ui/screenOverlay.js'; 
 
 const SCREEN_WIDTH = 640;
 const SCREEN_HEIGHT = 480;
@@ -30,8 +30,11 @@ const MAX_DELTA_TIME = 0.05;
 // 컷신을 건너뛰는 키 (나중에 메뉴 키와 겹치면 여기서 변경)
 const CUTSCENE_SKIP_KEY = 'Escape';
 
-// 이미 면접을 마친(합격/불합격) 저장으로 시작할 때 이어서 시작하는 맵 (위치 저장이 생기기 전까지의 임시 처리)
+// 이미 면접을 마친(합격/불합격) 저장인데 저장된 위치가 없을 때 시작하는 맵
 const RESUME_MAP_ID = 'auditorium';
+
+// [추가] 자유롭게 움직이는 동안 위치를 저장하는 간격(초)
+const LOCATION_SAVE_INTERVAL = 2;
 
 export class Game {
   // playerData: 플레이어 이름, 동아리 등 (게임 전체에서 공통으로 사용)
@@ -48,19 +51,43 @@ export class Game {
     this.camera = new Camera(SCREEN_WIDTH, SCREEN_HEIGHT);
     this.player = new Player(0, 0); // 위치는 맵을 불러올 때 정해짐
 
+    // 이미 면접을 마친(합격/불합격) 저장이면 시작 컷신은 건너뛰고 이어서 시작
+    const hasFinishedInterview = this.playerData.route !== null;
+
+    // [추가] 저장된 위치로 이어서 시작할 수 있으면 그 위치 (맵이 없어졌으면 무시)
+    const savedLocation =
+      hasFinishedInterview && this.playerData.location && maps[this.playerData.location.mapId]
+        ? this.playerData.location
+        : null;
+    const firstMapId = hasFinishedInterview ? (savedLocation?.mapId ?? RESUME_MAP_ID) : startMapId;
+    this.currentMapId = firstMapId; // [추가] 지금 있는 맵 id (위치 저장에 사용)
+    this.locationSaveTimer = 0; // [추가]
+
     // 이벤트 버스: 시스템끼리 이벤트로 소통 (퀘스트는 맵 로드보다 먼저 만들어야 함)
     this.events = new EventBus();
+    this.events.on('mapEntered', (data) => {
+      if (data?.mapId) this.currentMapId = data.mapId; // [추가]
+    });
     this.quests = new QuestManager(quests, this.events);
     this.inventory = new Inventory(this.events);
     this.progress = new ProgressManager(this.events);
     new QuestHud(canvas.parentElement, this.events);
     this.nameHud = new PlayerNameHud(canvas.parentElement, () => this.playerData.name);
-    this.overlay = new ScreenOverlay(canvas.parentElement, this.events);
+    this.overlay = new ScreenOverlay(canvas.parentElement, this.events); // 페이드/시간 경과 글자용 화면 막
 
-    // 시작 맵의 playerStart 위치에서 시작 (이미 면접을 마친 저장이면 시작 컷신은 건너뛰고 강당에서 시작)
-    const hasFinishedInterview = this.playerData.route !== null;
+    // 퀘스트 진행 상황은 바뀔 때마다 저장하고, 이어서 시작할 때는 저장된 상황을 되살림 (화면 표시 UI를 만든 뒤에 해야 함)
+    if (hasFinishedInterview) this.quests.restore(this.playerData.questStates);
+    this.events.on('questStarted', () => this.saveQuestStates());
+    this.events.on('questCompleted', () => this.saveQuestStates());
+
+    // 시작 맵으로 불러옴 (이어하기면 저장된 맵, 없으면 강당 / 새 게임이면 시작 맵)
     this.scene = new SceneManager(new MapLoader(maps, characters), this.events);
-    this.scene.load(hasFinishedInterview ? RESUME_MAP_ID : startMapId, null, this.player);
+    this.scene.load(firstMapId, null, this.player);
+    // [추가] 저장된 위치가 있으면 플레이어를 그 자리로 옮김
+    if (savedLocation) {
+      this.player.x = savedLocation.x;
+      this.player.y = savedLocation.y;
+    }
     this.camera.follow(this.player, this.scene.map);
 
     const dialogueBox = new DialogueBox(canvas.parentElement);
@@ -79,18 +106,66 @@ export class Game {
       progress: this.progress,
       playerData: this.playerData,
       saveManager: this.saveManager,
-      events: this.events,
       overlay: this.overlay,
+      events: this.events,
     };
     this.interaction = new PlayerInteractionManager(this.systems);
     this.cutscene = new CutsceneManager(this.systems, cutscenes);
+
+    // [추가] 컷신이 끝나면 그 자리를 저장하고, 창을 닫거나 새로고침할 때도 저장
+    this.events.on('cutsceneEnded', () => this.saveLocation());
+    window.addEventListener('pagehide', () => {
+      if (!this.cutscene.isPlaying() && !this.dialogue.isActive) this.saveLocation();
+    });
 
     this.lastTime = null;
     this.deltaTime = 0;
     this.elapsedTime = 0; // 루프 동작 확인용
 
-    // 게임 시작 후 바로 컷신 실행 (필요 없으면 이 줄을 지우면 됨)
+    // 면접 전(새 게임)이면 게임 시작 후 바로 시작 컷신 실행
     if (!hasFinishedInterview) this.cutscene.play('intro_test');
+  }
+
+  // 퀘스트 진행 상황을 저장
+  saveQuestStates() {
+    this.playerData.questStates = this.quests.getStates();
+    this.saveManager.savePlayer(this.playerData);
+  }
+
+  // [추가] 지금 맵과 플레이어 위치를 저장 (면접을 마친 뒤부터, 이어하기에서 사용)
+  saveLocation() {
+    if (this.playerData.route === null) return;
+
+    this.playerData.location = {
+      mapId: this.currentMapId,
+      x: Math.round(this.player.x),
+      y: Math.round(this.player.y),
+    };
+    this.saveManager.savePlayer(this.playerData);
+  }
+
+  // [추가] 컷신 중에는 저장된 위치를 지움: 컷신 도중에 종료했을 때 중간 상태로 이어지지 않게 함
+  // (위치가 없으면 이어하기 때 강당에서 시작)
+  clearSavedLocation() {
+    if (this.playerData.location === null) return;
+
+    this.playerData.location = null;
+    this.saveManager.savePlayer(this.playerData);
+  }
+
+  // [추가] 위치 저장 관리: 컷신 중에는 지우고, 대화 중이 아닌 자유 이동 중에만 주기적으로 저장
+  updateLocationSave(deltaTime, dialogueActive) {
+    if (this.cutscene.isPlaying()) {
+      this.clearSavedLocation();
+      return;
+    }
+    if (dialogueActive) return;
+
+    this.locationSaveTimer += deltaTime;
+    if (this.locationSaveTimer >= LOCATION_SAVE_INTERVAL) {
+      this.locationSaveTimer = 0;
+      this.saveLocation();
+    }
   }
 
   start() {
@@ -130,6 +205,8 @@ export class Game {
     } else if (!dialogueWasActive) {
       this.updateExploration(deltaTime);
     }
+
+    this.updateLocationSave(deltaTime, dialogueWasActive); // [추가]
 
     this.input.endFrame();
   }
