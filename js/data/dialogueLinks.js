@@ -7,6 +7,10 @@ export const dialogueCutscenes = {
   intro_boseong: 'meet_boseong',
   intro_seongju: 'meet_seongju',
 
+  // 탈락 루트: 강당에서 태훈에게 말을 걸어 이야기를 이어 감 (rejectedRoute.js, festivalRejected.js)
+  rejected_taehun_talk: 'rejected_continue',
+  festival_return_rejected: 'festival_return_rejected',
+
   // 축제 당일: 부스 시식 (festivalDay.js)
   festival_day_chanhwan_taste: 'taste_hanryuae',
   festival_day_boseong_taste: 'taste_escoffier',

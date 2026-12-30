@@ -11,6 +11,8 @@ const BOOTH_RULES = {
   friend_chanhwan: boothRules('chanhwan', 'hanryuae'),
   friend_boseong: boothRules('boseong', 'escoffier'),
   friend_seongju: boothRules('seongju', 'neulpum'),
+  // 태훈: 떡꼬치 노점을 함께 준비했으면 노점 이야기를 함 (탈락 루트)
+  friend_taehun: [{ when: { record: { key: 'prepared_taehun', value: true } }, dialogueId: 'festival_day_taehun_stall' }],
 };
 
 // 그 밖의 인물의 축제 당일 대사

@@ -35,7 +35,14 @@ export const auditorium = {
     { id: 'club_neulpum_leader', col: 19, row: 2 },
     { id: 'teacher_kim', col: 6, row: 5 },
     // 객석: 플레이어(14, 13)가 가운데, 친구들이 양옆에 나란히 앉아 있음
-    { id: 'friend_taehun', col: 12, row: 13 },
+    {
+      id: 'friend_taehun', col: 12, row: 13,
+      // 탈락 루트에서 도중에 게임을 껐을 때 이어 가는 대화
+      dialogueRules: [
+        { when: { route: 'rejected', quest: { id: 'midterm', state: 'locked' } }, dialogueId: 'rejected_taehun_talk' },
+        { when: { route: 'rejected', quest: { id: 'midterm', state: 'completed' }, record: { key: 'class_event_argue', exists: false } }, dialogueId: 'festival_return_rejected' },
+      ],
+    },
     { id: 'friend_chanhwan', col: 13, row: 13 },
     { id: 'friend_boseong', col: 15, row: 13 },
     { id: 'friend_seongju', col: 16, row: 13 },

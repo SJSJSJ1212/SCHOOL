@@ -72,7 +72,15 @@ export const mapAFestival = {
     },
     // ===== 그 밖의 인물 (구익쌤은 축제 당일에만 등장) =====
     // 태훈: 부스들을 구경하며 한 칸씩 돌아다님
-    { id: 'friend_taehun', col: 14, row: 12, dialogueId: 'festival_taehun_walk', wander: { range: 3, interval: 1.5 } },
+    // 탈락 루트에서는 떡꼬치 노점을 함께 준비함 (scenario/chapter2/festivalRejected.js)
+    {
+      id: 'friend_taehun', col: 14, row: 12, dialogueId: 'festival_taehun_walk', wander: { range: 3, interval: 1.5 },
+      dialogueRules: [
+        { when: { route: 'rejected', quest: { id: 'festival_rejected', state: 'completed' } }, dialogueId: 'festival_taehun_done' },
+        { when: { route: 'rejected', quest: { id: 'festival_rejected', state: 'active' } }, dialogueId: 'festival_prep_offer_rejected' },
+        { when: { route: 'rejected', record: { key: 'helped_taehun', exists: false } }, dialogueId: 'festival_intro_rejected' },
+      ],
+    },
     { id: 'student_a', col: 7, row: 9 },
     { id: 'student_b', col: 24, row: 9 },
     { id: 'student_c', col: 9, row: 15 },
