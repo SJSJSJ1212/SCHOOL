@@ -1,8 +1,11 @@
 // 대화창 화면 표시만 담당
+import { controlText, isMobile } from '../core/controlMode.js';
+
 export class DialogueBox {
   constructor(container) {
     this.onHover = null; // 선택지에 마우스를 올렸을 때 (index) => {}
     this.onPick = null; // 선택지를 클릭했을 때 (index) => {}
+    this.onAdvance = null; // 대화창을 탭했을 때 (모바일)
 
     this.element = document.createElement('div');
     this.element.className = 'dialogue-box glass glass-strong';
@@ -25,6 +28,9 @@ export class DialogueBox {
       this.choiceList,
       this.hintElement
     );
+    this.element.addEventListener('click', () => {
+      if (isMobile()) this.onAdvance?.();
+    });
     container.append(this.element);
   }
 
@@ -43,7 +49,9 @@ export class DialogueBox {
     this.choiceList.replaceChildren(...items);
     this.select(0);
 
-    this.hintElement.textContent = choices.length ? '↑ ↓ 선택 · Space 확정' : 'Space';
+    this.hintElement.textContent = choices.length
+      ? controlText('↑ ↓ 선택 · Space 확정', '눌러서 선택')
+      : controlText('Space', '탭해서 계속');
     this.hintElement.classList.toggle('next', choices.length === 0); // 다음 화살표
     this.element.hidden = false;
   }

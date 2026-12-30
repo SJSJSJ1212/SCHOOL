@@ -23,6 +23,7 @@ export class ContestHardGame extends AglioGame {
     super({
       title: '요리대회 결승',
       hint: '초록 구간에서 Space! 시간 안에 모든 단계를 끝내세요',
+      touchHint: '초록 구간에서 누르기! 시간 안에 모두 끝내세요',
       stages: ['재료 손질', '면 삶기', '마늘 볶기', '소스 만들기', '면 볶기', '간 맞추기', '접시에 담기', '마무리'],
       maxMistakes: 1,
       zoneHalfWidth: 0.055,

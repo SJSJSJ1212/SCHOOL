@@ -135,9 +135,10 @@ export const dialogues = {
 
 // 중간고사 공지: 시간이 흐른 뒤 교실에서 담임(구익쌤)이 알리고 퀘스트 시작
 // 동아리 합격 컷신의 마지막에 이어서 재생됨 (따로 확인할 때는 'midterm_announce')
-export const midtermAnnounce = [
+// timeText: 시간이 흐를 때 보이는 글자 (탈락 루트는 rejectedRoute.js에서 다른 글자를 사용)
+export const midtermAnnounceWith = (timeText) => [
   // 검은 화면 + 글자가 나오는 동안 교실로 이동 (맵 이동이 눈에 보이지 않음)
-  ...timeSkip('동아리 생활에 조금씩 적응해 갈 무렵...', {
+  ...timeSkip(timeText, {
     whileBlack: [{ type: 'sceneTransition', mapId: 'classroom' }],
   }),
   { type: 'wait', duration: 0.5 },
@@ -145,6 +146,7 @@ export const midtermAnnounce = [
   { type: 'dialogue', dialogueId: 'midterm_announcement' },
   { type: 'questStart', questId: 'midterm' },
 ];
+export const midtermAnnounce = midtermAnnounceWith('동아리 생활에 조금씩 적응해 갈 무렵...');
 
 // 중간고사 공부 컷신 세트 (친구 한 명 선택): 공부 -> 시험 -> 성적 발표 -> 결과 저장 -> 퀘스트 완료
 // 점수는 엔딩에 영향을 주지 않는 기록용 (공부를 가르쳐 준 친구와 플레이어가 같은 점수)

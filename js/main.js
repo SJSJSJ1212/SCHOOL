@@ -4,6 +4,7 @@ import { SaveManager } from './core/save.js';
 import { PlayerData } from './core/playerData.js';
 import { Settings } from './core/settings.js';
 import { TitleScreen } from './ui/titleScreen.js';
+import { ControlSelectScreen } from './ui/controlSelectScreen.js';
 import { NameInputScreen } from './ui/nameInputScreen.js';
 
 // 타이틀 화면에서 시작 방식을 고르고, 게임에 쓸 PlayerData를 돌려줌
@@ -40,7 +41,10 @@ async function main() {
   const canvas = document.getElementById('game-canvas');
   const container = canvas.parentElement;
   const saveManager = new SaveManager();
-  const settings = new Settings(container); // 볼륨, UI 크기 (타이틀과 게임에서 함께 사용)
+  const settings = new Settings(container); // 조작 방식, 볼륨, UI 크기 (타이틀과 게임에서 함께 사용)
+
+  // 처음 켰을 때 모바일 / 컴퓨터를 고름
+  if (settings.get('control') === null) settings.set('control', await new ControlSelectScreen(container).ask());
 
   const playerData = await chooseStart(new TitleScreen(container, settings), saveManager, container);
 

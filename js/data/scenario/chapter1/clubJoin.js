@@ -1,8 +1,10 @@
 // 챕터 1 - 퀘스트 1: 동아리에 가입하자 (동아리실 방문 -> 지원 -> 면접 -> 합격/불합격)
 // 이 파일에 있는 것: 대화, 컷신(interview_*, interview_pass_*, interview_fail_*), 퀘스트(choose_club)
-// 다른 파일에서 가져오는 것: 동아리장 소개 연설(opening.js), 합격 후 이어지는 중간고사 공지(midterm.js)
+// 다른 파일에서 가져오는 것: 동아리장 소개 연설(opening.js), 합격 후 이어지는 중간고사 공지(midterm.js),
+//   불합격 후 이어지는 태훈과의 장면(rejectedRoute.js)
 import { speechHanryuae, speechEscoffier, speechNeulpum } from './opening.js';
 import { midtermAnnounce } from './midterm.js';
+import { rejectedOpening } from './rejectedRoute.js';
 
 export const dialogues = {
   // ===== 동아리 가입: 동아리장 (동아리실에서 말을 걸었을 때) =====
@@ -179,13 +181,13 @@ export const dialogues = {
 };
 
 // 동아리 면접 컷신 세트 (면접 / 합격 / 불합격). 동아리마다 구조가 같아서 한 번에 만듦
-//   club: 동아리 id, interviewMap: 면접실 맵 id, clubMap: 동아리실 맵 id
+//   club: 동아리 id, interviewMap: 면접실 맵 id
 //   mainId: 동아리의 메인 캐릭터 id (플레이어가 합격하면 다가와서 환영)
 //   candidates: 플레이어보다 먼저 면접을 보는 후보들 (순서대로)
 //     { npcId, dialogueId(면접 대화), leaveTo(면접 후 가는 위치) }
 const DESK_FRONT = { col: 9, row: 7 }; // 면접관 책상 앞
 
-function clubInterview({ club, interviewMap, clubMap, mainId, candidates }) {
+function clubInterview({ club, interviewMap, mainId, candidates }) {
   // 후보 한 명: 책상 앞으로 나감 -> 면접 -> 대기석으로 돌아감
   const candidateSteps = candidates.flatMap((candidate) => [
     { type: 'moveNpc', npcId: candidate.npcId, to: DESK_FRONT, speed: 100 },
@@ -214,31 +216,31 @@ function clubInterview({ club, interviewMap, clubMap, mainId, candidates }) {
       { type: 'questComplete', questId: 'choose_club' },
       ...midtermAnnounce,
     ],
-    // 불합격: 동아리장의 말 -> 탈락 루트 기록(저장) -> 동아리실로 복귀
+    // 불합격: 동아리장의 말 -> 탈락 루트 기록(저장) -> 강당에서 태훈과 대화 -> 중간고사 공지
     [`interview_fail_${club}`]: [
       { type: 'dialogue', dialogueId: `interview_failed_${club}` },
       { type: 'rejectClub', clubId: club },
-      { type: 'sceneTransition', mapId: clubMap },
+      ...rejectedOpening,
     ],
   };
 }
 
 export const cutscenes = {
   ...clubInterview({
-    club: 'hanryuae', interviewMap: 'interview_room_hanryuae', clubMap: 'club_hanryuae', mainId: 'friend_chanhwan',
+    club: 'hanryuae', interviewMap: 'interview_room_hanryuae', mainId: 'friend_chanhwan',
     candidates: [
       { npcId: 'friend_chanhwan', dialogueId: 'interview_chanhwan_hanryuae', leaveTo: { col: 16, row: 11 } },
       { npcId: 'friend_taehun', dialogueId: 'interview_taehun_hanryuae', leaveTo: { col: 2, row: 11 } },
     ],
   }),
   ...clubInterview({
-    club: 'escoffier', interviewMap: 'interview_room_escoffier', clubMap: 'club_escoffier', mainId: 'friend_boseong',
+    club: 'escoffier', interviewMap: 'interview_room_escoffier', mainId: 'friend_boseong',
     candidates: [
       { npcId: 'friend_boseong', dialogueId: 'interview_boseong_escoffier', leaveTo: { col: 16, row: 11 } },
     ],
   }),
   ...clubInterview({
-    club: 'neulpum', interviewMap: 'interview_room_neulpum', clubMap: 'club_neulpum', mainId: 'friend_seongju',
+    club: 'neulpum', interviewMap: 'interview_room_neulpum', mainId: 'friend_seongju',
     candidates: [
       { npcId: 'friend_seongju', dialogueId: 'interview_seongju_neulpum', leaveTo: { col: 16, row: 11 } },
     ],
@@ -246,7 +248,7 @@ export const cutscenes = {
 };
 
 export const quests = {
-  // 동아리 소개 컷신이 끝나면 시작되는 퀘스트 (합격하면 완료됨)
+  // 동아리 소개 컷신이 끝나면 시작되는 퀘스트 (합격하든 불합격하든 면접이 끝나면 완료됨)
   choose_club: {
     title: '동아리에 가입하자',
     objective: '왼쪽 동아리실에서 동아리를 선택하세요.', // [수정] 동아리 설명회 후 안내 문구

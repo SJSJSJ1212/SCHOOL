@@ -1,4 +1,5 @@
 // 붕어 잡기: Space를 누르고 있으면 초록 칸이 올라가고, 떼면 내려감. 물고기를 초록 칸 안에 두어 게이지를 채우기
+import { controlText } from '../core/controlMode.js';
 import { MiniGame, drawPanel, drawStatus, drawResult } from './miniGame.js';
 import { COLORS, fillRound } from '../ui/theme.js';
 
@@ -20,6 +21,7 @@ export class FishingGame extends MiniGame {
     this.fishY = TRACK_HEIGHT / 2; // 물고기 위치
     this.fishTarget = this.fishY;
     this.fishTimer = 0;
+    this.touchActionLabel = '올리기';
   }
 
   update(deltaTime, input) {
@@ -54,7 +56,10 @@ export class FishingGame extends MiniGame {
   }
 
   render(ctx, width, height) {
-    drawPanel(ctx, width, height, '붕어 잡기', 'Space를 누르고 있으면 초록 칸이 올라갑니다. 물고기를 칸 안에 두세요');
+    drawPanel(ctx, width, height, '붕어 잡기', controlText(
+      'Space를 누르고 있으면 초록 칸이 올라갑니다. 물고기를 칸 안에 두세요',
+      '버튼을 누르고 있으면 초록 칸이 올라갑니다'
+    ));
 
     drawStatus(ctx, width, `남은 시간 ${Math.max(0, Math.ceil(this.timeLeft))}초`);
 

@@ -67,12 +67,16 @@ export function showSemesterTransition(text, options = {}) {
 }
 
 // 플레이어가 선택한 동아리에 따라 `${prefix}_${동아리}` 컷신을 이어서 재생하는 항목
-// 예) clubBranch('festival_start') -> festival_start_hanryuae / _escoffier / _neulpum 중 하나
+// 면접에서 떨어진 탈락 루트이면 `${prefix}_rejected`
+// 예) clubBranch('festival_start') -> festival_start_hanryuae / _escoffier / _neulpum / _rejected 중 하나
 export function clubBranch(prefix) {
   const clubs = ['hanryuae', 'escoffier', 'neulpum'];
   return {
     type: 'branch',
-    cases: clubs.map((club) => ({ when: { club }, cutscene: `${prefix}_${club}` })),
+    cases: [
+      ...clubs.map((club) => ({ when: { club }, cutscene: `${prefix}_${club}` })),
+      { when: { route: 'rejected' }, cutscene: `${prefix}_rejected` },
+    ],
   };
 }
 

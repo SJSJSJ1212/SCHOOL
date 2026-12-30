@@ -79,7 +79,7 @@ export const chapter2Opening = [
     title: '1학년 - 2학기',
     subtitle: '<축제 시즌>',
     chapter: 2,
-    whileBlack: [clubBranch('festival_enter')],
+    whileBlack: [clubBranch('festival_enter')], // 탈락 루트는 festivalRejected.js
   }),
   clubBranch('festival_start'),
 ];
