@@ -70,7 +70,6 @@ export class Game {
 
     audio.bindSettings(settings); // 설정 창의 볼륨 슬라이더가 BGM/효과음에 바로 반영되도록 연결 (이미 연결돼 있으면 무시)
     this.input = new InputManager();
-    this.touch = new TouchControls(this.input); // 모바일 조작 버튼 (컴퓨터 모드에서는 css가 숨김)
     this.camera = new Camera(SCREEN_WIDTH, SCREEN_HEIGHT);
     this.player = new Player(0, 0); // 위치는 맵을 불러올 때 정해짐
 
@@ -130,6 +129,8 @@ export class Game {
 
     // 미니게임: 컷신의 miniGame 동작이 시작하고, 실행 중에는 Game이 이 매니저만 갱신함
     this.minigames = new MiniGameManager(miniGames);
+    // 모바일 조작 버튼 (컴퓨터 모드에서는 css가 숨김)
+    this.touch = new TouchControls(this.input);
     canvas.addEventListener('pointerdown', (event) => {
       if (!isMobile() || !this.minigames.isActive || this.pauseMenu.isOpen) return;
       const rect = canvas.getBoundingClientRect();
@@ -319,7 +320,7 @@ export class Game {
     const actionLabel = playing
       ? this.minigames.active.touchActionLabel
       : this.dialogue.isActive
-        ? '다음'
+        ? (this.dialogue.choices.length > 0 ? '선택' : '다음')
         : (this.interaction.target?.prompt ?? '상호작용');
     this.touch.update({
       actionLabel,
