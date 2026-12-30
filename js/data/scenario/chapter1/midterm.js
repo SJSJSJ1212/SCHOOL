@@ -2,6 +2,7 @@
 // 이 파일에 있는 것: 대화, 컷신(midterm_announce, midterm_이름), 퀘스트(midterm)
 // 공지(midtermAnnounce)는 동아리 합격 컷신(clubJoin.js)의 마지막에 이어서 재생됨
 import { chapter2Opening } from '../chapter2/festivalStart.js';
+import { timeSkip } from '../../cutsceneParts.js';
 export const dialogues = {
   // ===== 챕터 1 - 퀘스트 2: 중간고사 =====
   // 해설은 speaker를 비워 두면 이름 없이 표시됨
@@ -135,8 +136,10 @@ export const dialogues = {
 // 중간고사 공지: 시간이 흐른 뒤 교실에서 담임(구익쌤)이 알리고 퀘스트 시작
 // 동아리 합격 컷신의 마지막에 이어서 재생됨 (따로 확인할 때는 'midterm_announce')
 export const midtermAnnounce = [
-  { type: 'dialogue', dialogueId: 'midterm_time_passes' },
-  { type: 'sceneTransition', mapId: 'classroom' },
+  // 검은 화면 + 글자가 나오는 동안 교실로 이동 (맵 이동이 눈에 보이지 않음)
+  ...timeSkip('동아리 생활에 조금씩 적응해 갈 무렵...', {
+    whileBlack: [{ type: 'sceneTransition', mapId: 'classroom' }],
+  }),
   { type: 'wait', duration: 0.5 },
   { type: 'cameraFocus', target: { npcId: 'teacher_kim' }, duration: 0.6 },
   { type: 'dialogue', dialogueId: 'midterm_announcement' },
@@ -145,16 +148,16 @@ export const midtermAnnounce = [
 
 // 중간고사 공부 컷신 세트 (친구 한 명 선택): 공부 -> 시험 -> 성적 발표 -> 결과 저장 -> 퀘스트 완료
 // 점수는 엔딩에 영향을 주지 않는 기록용 (공부를 가르쳐 준 친구와 플레이어가 같은 점수)
-const MIDTERM_SCORES = { taehun: 0, chanhwan: 30, boseong: 70, seongju: 100 };
+const MIDTERM_SCORES = { taehun: 4, chanhwan: 28, boseong: 62, seongju: 100 };
 
 function midtermRoutes() {
   const friends = Object.keys(MIDTERM_SCORES);
   const routes = {};
 
   for (const tutor of friends) {
-    routes[`midterm_${tutor}`] = [
+        routes[`midterm_${tutor}`] = [
       { type: 'dialogue', dialogueId: `study_${tutor}` },
-      { type: 'dialogue', dialogueId: 'midterm_exam_days' },
+      ...timeSkip('시험 당일'), // 같은 교실에서 검은 화면만 거침 (맵 이동 없음)
       { type: 'dialogue', dialogueId: `exam_result_${tutor}` },
       // 나머지 친구들은 각자 자신의 점수에 맞는 반응
       ...friends
@@ -163,7 +166,7 @@ function midtermRoutes() {
       { type: 'dialogue', dialogueId: 'midterm_closing' },
       { type: 'setRecord', key: 'midterm', value: { tutor, score: MIDTERM_SCORES[tutor] } },
       { type: 'questComplete', questId: 'midterm' },
-      ...chapter2Opening,
+      ...chapter2Opening, // 5개월 후... -> 1학년 - 2학기 -> 축제 시작
     ];
   }
   return routes;

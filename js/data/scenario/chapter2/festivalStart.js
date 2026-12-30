@@ -1,12 +1,13 @@
 // 챕터 2 - 1학년 2학기: 축제 시작
-// 흐름: 중간고사가 끝나면 학기 전환 연출 -> 자신이 가입한 동아리실 -> 메인 캐릭터와 대화
+// 흐름: 중간고사 성적 발표 -> "5개월 후..." -> "1학년 - 2학기" -> 자신이 가입한 동아리실 -> 메인 캐릭터와 대화
 //       -> 선택: 친구를 도와준다(동아리별 축제 준비 퀘스트 시작) / 혼자 축제를 즐긴다
 // 선택은 records.festival 에 저장되어 마지막 스토리의 분기점으로 쓰임 ('help' 또는 'alone')
 // chapter2Opening은 중간고사 컷신(chapter1/midterm.js)의 마지막에 이어서 재생됨
-import { showSemesterTransition, clubBranch } from '../../cutsceneParts.js';
+import { timeSkip, clubBranch } from '../../cutsceneParts.js';
 
 export const dialogues = {
   // ===== 한류애 (찬환) =====
+  // 선택지: 고르면 해당 컷신(festival_help_*, festival_alone_*)이 재생됨
   festival_intro_hanryuae: [
     { speaker: '찬환', text: '야, 이제 곧 축제인데...' },
     { speaker: '찬환', text: '우리 부스 메뉴를 아직 제대로 못 정했어.' },
@@ -73,22 +74,23 @@ export const dialogues = {
   ],
 };
 
-// 중간고사가 끝난 뒤 이어지는 장면
-//   1) 학기 전환 연출: 천천히 검게 -> (검은 동안) 가입한 동아리실로 이동 -> '1학년 - 2학기' -> 밝아짐
+// 중간고사 성적 발표 뒤에 이어지는 장면
+//   1) 검은 화면: "5개월 후..." -> "1학년 - 2학기" (검은 동안 가입한 동아리실로 이동)
 //   2) 동아리실에서 메인 캐릭터와 대화 + 선택
 export const chapter2Opening = [
-  ...showSemesterTransition('1학년 - 2학기', { whileBlack: [clubBranch('festival_enter')] }),
+  ...timeSkip(['5개월 후...', '1학년 - 2학기'], { whileBlack: [clubBranch('festival_enter')] }),
   clubBranch('festival_start'),
 ];
 
 // 동아리별 컷신 세트 (구조가 같아서 한 번에 만듦)
+//   club: 동아리 id, clubMap: 동아리실 맵 id
 function festivalCutscenes(club, clubMap) {
   return {
     // 화면이 검은 동안: 플레이어를 동아리실로 이동 (메인 캐릭터는 (15, 8)에 서 있음)
     [`festival_enter_${club}`]: [
       { type: 'sceneTransition', mapId: clubMap, spawn: { col: 13, row: 8 } },
     ],
-    // 밝아진 뒤: 메인 캐릭터의 이야기 + 선택지
+    // 밝아진 뒤: 메인 캐릭터의 이야기 + 선택지 (고르면 아래 help / alone 컷신이 재생됨)
     [`festival_start_${club}`]: [
       { type: 'wait', duration: 0.5 },
       { type: 'dialogue', dialogueId: `festival_intro_${club}` },
@@ -99,7 +101,7 @@ function festivalCutscenes(club, clubMap) {
       { type: 'setRecord', key: 'festival', value: { choice: 'help' } },
       { type: 'questStart', questId: `festival_${club}` },
     ],
-    // 혼자 즐김: 선택 기록만 남김
+    // 혼자 즐김: 선택 기록만 남김 (퀘스트 없음)
     [`festival_alone_${club}`]: [
       { type: 'dialogue', dialogueId: `festival_reply_alone_${club}` },
       { type: 'setRecord', key: 'festival', value: { choice: 'alone' } },
@@ -108,13 +110,15 @@ function festivalCutscenes(club, clubMap) {
 }
 
 export const cutscenes = {
-  chapter2_start: chapter2Opening, // 학기 전환부터 따로 재생해 볼 때 사용
+  // 학기 전환부터 따로 재생해 볼 때 사용
+  chapter2_start: chapter2Opening,
+
   ...festivalCutscenes('hanryuae', 'club_hanryuae'),
   ...festivalCutscenes('escoffier', 'club_escoffier'),
   ...festivalCutscenes('neulpum', 'club_neulpum'),
 };
 
-// 동아리별 메인 퀘스트: 도와주기로 하면 시작됨 (완료 조건은 이후 단계에서 추가)
+// 동아리별 메인 퀘스트: 친구를 도와주기로 하면 시작됨 (완료 조건은 이후 단계에서 추가)
 export const quests = {
   festival_hanryuae: {
     title: '축제 준비 (한류애)',
