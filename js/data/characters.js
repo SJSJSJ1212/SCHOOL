@@ -1,7 +1,7 @@
 // 캐릭터 정보. 맵에 놓는 위치는 각 맵 데이터의 npcs에서 지정
 // id는 내부 식별용이라 이름이 바뀌어도 그대로 둠
 export const characters = {
-  // 희정: 이후 별도 스토리에서 사용 예정 (지금은 어느 맵에도 배치하지 않음)
+  // 희정: 졸업식에서 3학년 6반 친구로 등장
   friend_minji: { id: 'friend_minji', name: '희정', dialogueId: 'minji_intro', color: '#f472b6' },
   friend_boseong: { id: 'friend_boseong', name: '보성', dialogueId: 'boseong_chat', color: '#fb923c' },
   // 한류애 메인 캐릭터
@@ -11,8 +11,16 @@ export const characters = {
   friend_seongju: { id: 'friend_seongju', name: '성주', dialogueId: 'seongju_club_intro', color: '#f0abfc' },
   teacher_kim: { id: 'teacher_kim', name: '구익쌤', dialogueId: 'kim_intro', color: '#34d399' },
 
+  // 3학년 6반 친구들 (졸업식)
+  friend_minseo: { id: 'friend_minseo', name: '민서', dialogueId: 'grad_talk_friend_minseo', color: '#67e8f9' },
+  friend_juyong: { id: 'friend_juyong', name: '주용', dialogueId: 'grad_talk_friend_juyong', color: '#c4b5fd' },
+  friend_gwangbin: { id: 'friend_gwangbin', name: '광빈', dialogueId: 'grad_talk_friend_gwangbin', color: '#fdba74' },
+
   // 요리대회 심사위원 (챕터 3)
   judge_ahn: { id: 'judge_ahn', name: '안성재', dialogueId: 'contest_judge_talk', color: '#e5e7eb' },
+
+  // 졸업식에 앉아 있는 엑스트라 학생 (여러 명이 같은 id를 사용)
+  student_seat: { id: 'student_seat', name: '학생', dialogueId: 'grad_student_talk', color: '#94a3b8' },
 
   // 축제 준비 중인 학생들 (이름 없는 엑스트라)
   student_a: { id: 'student_a', name: '학생', dialogueId: 'festival_student_a', color: '#94a3b8' },

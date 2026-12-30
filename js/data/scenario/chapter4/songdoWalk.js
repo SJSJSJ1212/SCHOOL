@@ -3,6 +3,7 @@
 // 구역 위치는 data/triggers.js, 따라오는 친구들은 data/followers.js
 // 기록: songdo_walk_done = true, trigger_beach_* = true
 // 졸업식 이벤트는 beach_end 컷신 끝에 이어 붙이면 됨 (검은 화면이 유지되어 있음)
+import { graduationOpening } from './graduation.js';
 
 export const dialogues = {
   beach_memory_1: [
@@ -68,6 +69,8 @@ export const cutscenes = {
     { type: 'wait', duration: 1.5 },
     { type: 'showTitle', text: '<졸업식>', color: '#000000', duration: 3 },
     { type: 'fadeOut', duration: 2.5, color: 'black', hold: true },
+        // 졸업식장으로 이어짐 (graduation.js): 검은 화면 동안 이동 -> 밝아지며 졸업식 시작
+    ...graduationOpening,
   ],
 };
 

@@ -13,6 +13,8 @@ import { FadeOutAction, FadeInAction, ShowTitleAction } from './screenActions.js
 import { BranchAction } from './branchAction.js';
 import { MiniGameAction } from './miniGameAction.js';
 import { GiveItemAction } from './itemAction.js';
+import { CreditsAction } from './creditsAction.js';
+import { ReturnToTitleAction } from './returnToTitleAction.js';
 
 export const actionTypes = {
   dialogue: DialogueAction,
@@ -33,4 +35,6 @@ export const actionTypes = {
   branch: BranchAction,
   miniGame: MiniGameAction,
   giveItem: GiveItemAction,
+  credits: CreditsAction,
+  returnToTitle: ReturnToTitleAction,
 };

@@ -4,7 +4,7 @@
 //   scenario/chapter1/  챕터 1의 이벤트 (파일 하나 = 이벤트 하나: 대화 + 컷신 + 퀘스트)
 //   scenario/chapter2/  챕터 2의 이벤트
 //   scenario/chapter3/  챕터 3의 이벤트
-//   scenario/chapter4/  챕터 4의 이벤트
+//   scenario/chapter4/  챕터 4의 이벤트 (졸업 시즌, 졸업식과 엔딩 포함)
 //   scenario/common.js  평소 대화
 //   scenario/legacy.js  옛 테스트 내용 (정리 예정)
 //
@@ -19,7 +19,8 @@ import * as festivalPrep from './chapter2/festivalPrep.js';
 import * as contest from './chapter3/contest.js';
 import * as certificateExam from './chapter4/certificateExam.js';
 import * as songdoWalk from './chapter4/songdoWalk.js';
+import * as graduation from './chapter4/graduation.js';
 import * as common from './common.js';
 import * as legacy from './legacy.js';
 
-export const storyModules = [opening, clubJoin, midterm, festivalStart, festivalPrep, contest, certificateExam, songdoWalk, common, legacy];
+export const storyModules = [opening, clubJoin, midterm, festivalStart, festivalPrep, contest, certificateExam, songdoWalk, graduation, common, legacy];

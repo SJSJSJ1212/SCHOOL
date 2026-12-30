@@ -148,7 +148,8 @@ export class Game {
 
   // 지금 맵과 플레이어 위치를 저장 (면접을 마친 뒤부터, 이어하기에서 사용)
   saveLocation() {
-    if (this.playerData.route === null) return;
+        // 면접 전이거나 엔딩을 본 뒤에는 위치를 저장하지 않음 (엔딩 후에는 이어하기를 해도 졸업식장으로 돌아가지 않게)
+    if (this.playerData.route === null || this.playerData.records.ending_done) return;
 
     this.playerData.location = {
       mapId: this.currentMapId,

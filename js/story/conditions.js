@@ -7,6 +7,7 @@
 //   quest: { id: 'midterm', state: 'active' }  퀘스트가 그 상태이면 (locked / active / completed)
 //   record: { key: 'festival', exists: false }  저장된 스토리 기록(records)이 있으면(true) / 없으면(false)
 //   record: { key: 'helped_chanhwan', value: false }  저장된 기록의 값이 그 값과 같으면 (exists와 value 중 하나만 써도 됨)
+//   record: { key: 'certificateExam', path: 'passed', value: true }  기록이 객체이면 그 안의 항목(path)을 확인
 export function matchesCondition(when, playerData, quests = null) {
   if (!when) return true;
 
@@ -16,7 +17,8 @@ export function matchesCondition(when, playerData, quests = null) {
   if (when.route !== undefined && playerData.route !== when.route) return false;
   if (when.quest !== undefined && quests?.getState(when.quest.id) !== when.quest.state) return false;
   if (when.record !== undefined) {
-    const recorded = playerData.records[when.record.key];
+    let recorded = playerData.records[when.record.key];
+    if (when.record.path !== undefined) recorded = recorded?.[when.record.path];
     if (when.record.exists !== undefined && (recorded !== undefined) !== when.record.exists) return false;
     if (when.record.value !== undefined && recorded !== when.record.value) return false;
   }
