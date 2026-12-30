@@ -1,4 +1,5 @@
 // 현재 맵과 맵 전환을 관리 (맵 만들기는 MapLoader가 담당)
+import { paintExit } from './tilePainter.js';
 import { matchesCondition } from '../story/conditions.js';
 import { audio } from '../audio/audioManager.js';
 
@@ -64,11 +65,9 @@ export class SceneManager {
 
   // 사용할 수 있는 출입구만 표시 (막힌 출입구는 그리지 않음)
   renderExits(ctx, state = {}) {
-    const size = this.map.tileSize;
-    ctx.fillStyle = '#facc15';
     for (const exit of this.exits) {
       if (!this.isExitActive(exit, state)) continue;
-      ctx.fillRect(exit.x * size, exit.y * size, exit.width * size, exit.height * size);
+      paintExit(ctx, exit, this.map);
     }
   }
 }

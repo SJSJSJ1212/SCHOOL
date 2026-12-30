@@ -3,6 +3,7 @@ import { InputManager } from './input.js';
 import { isMobile } from './controlMode.js';
 import { EventBus } from './events.js';
 import { Player } from '../world/player.js';
+import { preloadSprites } from '../world/characterSprite.js';
 import { Camera } from '../world/camera.js';
 import { MapLoader } from '../world/mapLoader.js';
 import { SceneManager } from '../world/sceneManager.js';
@@ -69,7 +70,11 @@ export class Game {
     this.ctx = canvas.getContext('2d');
 
     audio.bindSettings(settings); // 설정 창의 볼륨 슬라이더가 BGM/효과음에 바로 반영되도록 연결 (이미 연결돼 있으면 무시)
+    preloadSprites(characters);
     this.input = new InputManager();
+    this.settings = settings;
+    this.world3d = null; // 3D 화면. 준비되기 전이나 WebGL을 쓸 수 없는 컴퓨터에서는 2D로 그림
+    this.loadWorld3d();
     this.camera = new Camera(SCREEN_WIDTH, SCREEN_HEIGHT);
     this.player = new Player(0, 0); // 위치는 맵을 불러올 때 정해짐
 
@@ -243,6 +248,20 @@ export class Game {
     }
   }
 
+  // 3D 화면을 불러옴. 실패해도 게임은 2D로 계속됨
+  async loadWorld3d() {
+    try {
+      const { WorldRenderer } = await import('../graphics/worldRenderer.js');
+      this.world3d = new WorldRenderer(this.canvas, SCREEN_WIDTH, SCREEN_HEIGHT, RENDER_SCALE);
+      this.world3d.canvas.addEventListener('webglcontextlost', () => {
+        this.world3d?.setVisible(false);
+        this.world3d = null;
+      });
+    } catch (error) {
+      console.warn('3D 그래픽을 쓸 수 없어 2D로 표시합니다.', error);
+    }
+  }
+
   start() {
     requestAnimationFrame((time) => this.loop(time));
   }
@@ -378,23 +397,55 @@ export class Game {
     return { playerData: this.playerData, quests: this.quests };
   }
 
+  // 3D 화면 위의 이름표: 앞에 선 캐릭터의 몸에 가려지는 자리면 그리지 않음
+  renderLabels(ctx) {
+    const bodies = [...this.scene.interactables.filter((object) => object.sprite), this.player];
+    for (const object of this.scene.interactables) {
+      const x = object.x + object.width / 2;
+      const y = object.y + object.height + 10;
+      const covered = bodies.some((body) =>
+        body !== object && body.y > object.y && Math.abs(body.x + body.width / 2 - x) < 24 && body.sprite.top < y);
+      if (!covered) object.renderLabel(ctx);
+    }
+  }
+
+  // 캐릭터와 오브젝트: 아래쪽(앞)에 있는 것이 위쪽(뒤)에 있는 것을 가리도록 발 위치 순서로 그림
+  renderBodies(ctx) {
+    const footY = (object) => object.y + object.height;
+    const bodies = [
+      ...this.scene.interactables.map((object) => ({ y: footY(object), draw: () => object.render(ctx) })),
+      { y: footY(this.player), draw: () => this.player.render(ctx) },
+    ];
+    bodies.sort((a, b) => a.y - b.y).forEach((body) => body.draw());
+  }
+
   // 화면을 그림
   render() {
     const { ctx, camera, scene } = this;
 
     ctx.setTransform(RENDER_SCALE, 0, 0, RENDER_SCALE, 0, 0);
 
-    // 이전 맵의 잔상이 남지 않게 지움
-    ctx.fillStyle = '#1b1b24';
-    ctx.fillRect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
+    const use3d = this.world3d !== null && this.settings.get('graphics') === 'high';
+    this.world3d?.setVisible(use3d);
+    if (use3d) {
+      const state = this.exitState();
+      this.world3d.render(this.deltaTime, camera, scene, this.player, (exit) => scene.isExitActive(exit, state));
+      ctx.clearRect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT); // 뒤쪽 3D 캔버스가 비치도록 비움
+    } else {
+      ctx.fillStyle = '#1b1b24'; // 이전 맵의 잔상이 남지 않게 지움
+      ctx.fillRect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
+    }
 
     // 월드: 카메라 위치만큼 반대로 이동해서 그림
     ctx.save();
     ctx.translate(-Math.round(camera.x), -Math.round(camera.y));
-    scene.map.render(ctx, camera);
-    scene.renderExits(ctx, this.exitState()); // 조건에 맞지 않아 막힌 출입구는 그리지 않음
-    for (const object of scene.interactables) object.render(ctx);
-    this.player.render(ctx);
+    if (use3d) {
+      this.renderLabels(ctx);
+    } else {
+      scene.map.render(ctx, camera);
+      scene.renderExits(ctx, this.exitState()); // 조건에 맞지 않아 막힌 출입구는 그리지 않음
+      this.renderBodies(ctx);
+    }
     this.interaction.renderHint(ctx);
     ctx.restore();
 
