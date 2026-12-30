@@ -16,6 +16,14 @@ export class DialogueManager {
     this.index = 0;
     this.choices = []; // 현재 대사의 선택지
     this.selectedIndex = 0;
+
+    // 마우스: 올리면 선택이 옮겨 가고, 클릭하면 다음 update()에서 확정됨
+    this.clicked = false;
+    this.box.onHover = (index) => this.setSelection(index);
+    this.box.onPick = (index) => {
+      this.setSelection(index);
+      this.clicked = true;
+    };
   }
 
   get isActive() {
@@ -54,13 +62,14 @@ export class DialogueManager {
       this.moveSelection(1);
     }
 
-    return isConfirmPressed ? this.confirmChoice() : null;
+    return isConfirmPressed || this.clicked ? this.confirmChoice() : null;
   }
 
   showCurrentLine() {
     const line = this.lines[this.index];
     this.choices = (line.choices ?? []).slice(0, MAX_CHOICES);
     this.selectedIndex = 0;
+    this.clicked = false;
 
     // 화면에 보여줄 때만 {변수}를 바꿈 (원본 대화 데이터는 그대로)
     const variables = this.getVariables();
@@ -77,8 +86,13 @@ export class DialogueManager {
   // 위아래 끝에서는 반대쪽으로 순환
   moveSelection(step) {
     const count = this.choices.length;
-    this.selectedIndex = (this.selectedIndex + step + count) % count;
-    this.box.select(this.selectedIndex);
+    this.setSelection((this.selectedIndex + step + count) % count);
+  }
+
+  setSelection(index) {
+    if (index === this.selectedIndex) return;
+    this.selectedIndex = index;
+    this.box.select(index);
   }
 
   confirmChoice() {

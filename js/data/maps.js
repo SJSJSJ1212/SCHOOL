@@ -4,6 +4,7 @@ import { mapAFestival } from './maps/mapAFestival.js';
 import { mapAFestivalDay } from './maps/mapAFestivalDay.js';
 import { mapB } from './maps/mapB.js';
 import { classroom } from './maps/classroom.js';
+import { classroomAfterFestival } from './maps/classroomAfterFestival.js';
 import { classroom3 } from './maps/classroom3.js';
 import { auditorium } from './maps/auditorium.js';
 import { clubHanryuae } from './maps/clubHanryuae.js';
@@ -24,6 +25,7 @@ export const maps = {
   mapA_festival_day: mapAFestivalDay, // 챕터 2: 축제 당일의 맵 A
   mapB,
   classroom,
+  classroom_after_festival: classroomAfterFestival, // 챕터 2: 축제가 끝난 뒤의 교실
   classroom_3: classroom3, // 챕터 4: 3학년 6반 교실
   auditorium,
   club_hanryuae: clubHanryuae,

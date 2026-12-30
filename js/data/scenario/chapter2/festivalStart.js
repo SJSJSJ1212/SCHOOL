@@ -78,6 +78,7 @@ export const chapter2Opening = [
     timeText: '5개월 후...',
     title: '1학년 - 2학기',
     subtitle: '<축제 시즌>',
+    chapter: 2,
     whileBlack: [clubBranch('festival_enter')],
   }),
   clubBranch('festival_start'),

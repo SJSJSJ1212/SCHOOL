@@ -57,13 +57,19 @@ export class CutsceneManager {
     this.settle();
   }
 
-  // 컷신을 건너뜀: 남은 Action의 최종 결과를 모두 적용하고 끝냄
+  // 컷신을 건너뜀: 남은 Action의 최종 결과를 모두 적용하고 끝냄 (미니게임이 나오면 거기서 멈춤)
   skip() {
     if (!this.isPlaying()) return;
 
     this.current.skip();
     for (let i = this.index + 1; i < this.actions.length; i++) {
       this.actions[i].start();
+      // 미니게임(시험, 요리대회)은 건너뛰지 않고 여기서 멈춰 직접 플레이하게 함 (건너뛰면 다음 이야기로 이어지지 않음)
+      if (this.context.minigames?.isActive) {
+        this.index = i;
+        this.current = this.actions[i];
+        return;
+      }
       this.actions[i].skip();
     }
     this.finish();
@@ -80,10 +86,6 @@ export class CutsceneManager {
 
   // 컷신을 중단: 남은 Action의 결과는 적용하지 않음
   stop() {
-    if (!this.isPlaying()) return;
-
-    this.current.stop();
-    // ↓ 이 아래는 원래 stop()에 있던 나머지 코드를 그대로 두세요
     if (!this.isPlaying()) return;
 
     this.current.stop();

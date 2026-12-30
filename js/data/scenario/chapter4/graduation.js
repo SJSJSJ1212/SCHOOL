@@ -1,5 +1,5 @@
 // 챕터 4 - 졸업식과 엔딩 (게임의 마지막 이벤트)
-// 흐름: 검은 화면 -> 졸업식장 -> 호명(한 명씩 졸업장 수여) -> 주인공 -> 친구들과 작별 -> END -> 크레딧 -> 감사 문구 -> 타이틀
+// 흐름: 검은 화면 -> 졸업식장 -> 호명(한 명씩: 일어남 -> 주인공 옆에서 한마디 -> 단상 -> 졸업장 -> 퇴장) -> 주인공 -> 친구들과 작별 -> END -> 크레딧 -> 감사 문구 -> 타이틀
 // 지금까지의 선택이 반영되는 곳 (records):
 //   helped_chanhwan / helped_boseong / helped_seongju  축제 때 친구를 도와줬는지 (자기 동아리 친구만 기록됨)
 //   contest_final_cleared  요리대회 결승 성공 여부 / certificateExam { passed, score }  자격증 시험
@@ -11,7 +11,7 @@ import { classSeats, PLAYER_SEAT_COL, SEAT_ROW } from '../../maps/graduationHall
 // 같은 사람의 여러 줄을 편하게 쓰기 위한 도우미
 const say = (speaker, ...texts) => texts.map((text) => ({ speaker, text }));
 
-// 졸업장을 받는 순서 (가나다순). words: 졸업장 직전 한마디가 있는 캐릭터
+// 졸업장을 받는 순서 (가나다순). words: 선택에 따라 마지막 한마디가 달라지는 캐릭터 (없으면 grad_line_<NPC id>)
 const GRADUATES = [
   { id: 'friend_gwangbin', name: '광빈' },
   { id: 'friend_minseo', name: '민서' },
@@ -56,6 +56,12 @@ export const dialogues = {
   grad_line_taehun_exam_pass: say('태훈', '자격증도 땄다며? 진짜 대단하다.'),
   grad_line_taehun_exam_fail: say('태훈', '자격증은 아쉬웠지만, 다음에 또 도전하면 되지.'),
 
+  // ----- 그 밖의 친구들 (선택과 관계없이 같은 한마디) -----
+  grad_line_friend_gwangbin: say('광빈', '맨날 졸기만 했는데 벌써 졸업이네. 깨워 줘서 고마웠어.'),
+  grad_line_friend_minseo: say('민서', '너랑 같은 반이라 재밌었어. 졸업해도 지각하지 마!'),
+  grad_line_friend_juyong: say('주용', '3년 동안 고마웠다. 나중에 네 가게 생기면 꼭 불러라.'),
+  grad_line_friend_minji: say('희정', '그동안 고생 많았어. 우리 꼭 다시 모이자!'),
+
   // ----- 구익쌤: 졸업장 수여와 엔딩 대사 -----
   grad_kim_diploma: say('구익쌤', '{playerName}, 졸업을 축하한다. 자, 졸업장이다.'),
   grad_line_kim_contest_cleared: say('구익쌤', '요리대회 결승에서 끝까지 해내던 모습, 아직도 눈에 선하다.'),
@@ -91,7 +97,8 @@ export const dialogues = {
 };
 
 // ===== 컷신 도우미 =====
-const WALK_SPEED = 150;
+const WALK_SPEED = 150; // 주인공
+const FRIEND_SPEED = 300; // 친구들
 const AISLE_COL = 1; // 왼쪽 통로
 const BACK_ROW = 14; // 좌석 뒤쪽 길
 const FRONT_ROW = 6; // 좌석 앞쪽 길
@@ -99,10 +106,10 @@ const STAGE_COL = 12; // 졸업장을 받는 자리
 const STAGE_ROW = 3;
 const EXIT_COL = 26; // 맵 밖(오른쪽): 걸어가면 화면에서 사라짐
 
-// 자리 -> 뒤쪽 길 -> 통로 -> 앞쪽 길 -> 연단 (컷신 중에는 충돌을 확인하지 않으므로 빈 길만 지남)
-function walkToStage(move, seatCol) {
+// 지금 있는 열 -> 뒤쪽 길 -> 통로 -> 앞쪽 길 -> 연단 (컷신 중에는 충돌을 확인하지 않으므로 빈 길만 지남)
+function walkToStage(move, fromCol) {
   return [
-    move({ col: seatCol, row: BACK_ROW }),
+    move({ col: fromCol, row: BACK_ROW }),
     move({ col: AISLE_COL, row: BACK_ROW }),
     move({ col: AISLE_COL, row: FRONT_ROW }),
     move({ col: STAGE_COL, row: FRONT_ROW }),
@@ -110,15 +117,27 @@ function walkToStage(move, seatCol) {
   ];
 }
 
-// 친구 한 명의 졸업장 수여 장면
+// 친구 한 명의 차례: 호명 -> 자리에서 일어남 -> 주인공 옆 -> 마지막 한마디 -> 단상 -> 졸업장 -> 퇴장
 function graduateSteps({ id, words }) {
-  const move = (to) => ({ type: 'moveNpc', npcId: id, to, speed: WALK_SPEED });
+  const move = (to) => ({ type: 'moveNpc', npcId: id, to, speed: FRIEND_SPEED });
+  const seatCol = classSeats[id];
+  const besideCol = PLAYER_SEAT_COL + (seatCol < PLAYER_SEAT_COL ? -1 : 1); // 자기 자리와 가까운 쪽 옆
+
   return [
     { type: 'cameraFocus', target: { npcId: id } },
     { type: 'dialogue', dialogueId: `grad_call_${id}` },
-    ...walkToStage(move, classSeats[id]),
-    // 졸업장을 받기 직전, 플레이어의 선택에 따른 마지막 한마디
-    ...(words ? [{ type: 'branch', cases: [{ cutscene: `grad_last_${words}` }] }] : []),
+    // 자리에서 일어남 (한 칸 뒤로 물러섬)
+    move({ col: seatCol, row: SEAT_ROW + 1 }),
+    { type: 'wait', duration: 0.3 },
+    // 주인공 옆으로 이동해서 마지막 한마디
+    move({ col: seatCol, row: BACK_ROW }),
+    move({ col: besideCol, row: BACK_ROW }),
+    move({ col: besideCol, row: SEAT_ROW }),
+    words
+      ? { type: 'branch', cases: [{ cutscene: `grad_last_${words}` }] } // 플레이어의 선택에 따라 달라짐
+      : { type: 'dialogue', dialogueId: `grad_line_${id}` },
+    // 단상에서 졸업장을 받고 퇴장
+    ...walkToStage(move, besideCol),
     { type: 'dialogue', dialogueId: 'grad_receive' },
     move({ col: EXIT_COL, row: STAGE_ROW }),
   ];

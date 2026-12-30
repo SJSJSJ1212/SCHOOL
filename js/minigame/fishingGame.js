@@ -1,5 +1,6 @@
 // 붕어 잡기: Space를 누르고 있으면 초록 칸이 올라가고, 떼면 내려감. 물고기를 초록 칸 안에 두어 게이지를 채우기
-import { MiniGame, drawPanel, drawResult } from './miniGame.js';
+import { MiniGame, drawPanel, drawStatus, drawResult } from './miniGame.js';
+import { COLORS, fillRound } from '../ui/theme.js';
 
 const TIME_LIMIT = 30; // 제한 시간(초)
 const TRACK_HEIGHT = 300; // 낚시 칸의 높이(픽셀)
@@ -55,28 +56,20 @@ export class FishingGame extends MiniGame {
   render(ctx, width, height) {
     drawPanel(ctx, width, height, '붕어 잡기', 'Space를 누르고 있으면 초록 칸이 올라갑니다. 물고기를 칸 안에 두세요');
 
-    ctx.textAlign = 'center';
-    ctx.fillStyle = '#ffffff';
-    ctx.font = '18px sans-serif';
-    ctx.fillText(`남은 시간 ${Math.max(0, Math.ceil(this.timeLeft))}초`, width / 2, 100);
+    drawStatus(ctx, width, `남은 시간 ${Math.max(0, Math.ceil(this.timeLeft))}초`);
 
     const trackX = width / 2 - 40;
-    const trackY = 125;
-    ctx.fillStyle = '#1e3a5f';
-    ctx.fillRect(trackX, trackY, 80, TRACK_HEIGHT);
-    ctx.fillStyle = 'rgba(34, 197, 94, 0.8)';
-    ctx.fillRect(trackX, trackY + this.zoneTop, 80, ZONE_HEIGHT);
+    const trackY = 110;
+    fillRound(ctx, trackX, trackY, 80, TRACK_HEIGHT, 10, COLORS.blueSoft);
+    fillRound(ctx, trackX, trackY + this.zoneTop, 80, ZONE_HEIGHT, 10, COLORS.greenSoft);
 
     // 물고기
-    ctx.fillStyle = '#fb923c';
-    ctx.fillRect(trackX + 25, trackY + this.fishY - 8, 30, 16);
+    fillRound(ctx, trackX + 25, trackY + this.fishY - 8, 30, 16, 8, COLORS.orange);
 
     // 잡기 게이지 (오른쪽)
     const gaugeX = trackX + 130;
-    ctx.fillStyle = '#374151';
-    ctx.fillRect(gaugeX, trackY, 20, TRACK_HEIGHT);
-    ctx.fillStyle = '#facc15';
-    ctx.fillRect(gaugeX, trackY + TRACK_HEIGHT * (1 - this.progress), 20, TRACK_HEIGHT * this.progress);
+    fillRound(ctx, gaugeX, trackY, 16, TRACK_HEIGHT, 8, COLORS.track);
+    fillRound(ctx, gaugeX, trackY + TRACK_HEIGHT * (1 - this.progress), 16, TRACK_HEIGHT * this.progress, 8, COLORS.blue);
 
     drawResult(ctx, width, height, this.result);
   }

@@ -18,9 +18,12 @@ export const dialogues = {
   chanhwan_chat: [
     { speaker: '찬환', text: '아직 어디 들어갈지 모르겠노. 천천히 정해야겠다.' },
   ],
-  // 태훈 (탈락 루트): TODO 실제 대사는 스토리 작성 때 교체
   taehun_chat: [
-    { speaker: '태훈', text: 'TODO' },
+    { speaker: '태훈', text: '난 어딜 가든 합격이쥐~' },
+  ],
+  // 구익쌤 (강당, 맵 B)
+  kim_club_chat: [
+    { speaker: '구익쌤', text: '동아리는 양식동아리지~' },
   ],
   hanryuae_chat: [
     { speaker: '한류애 동아리장', text: '한식에 관심이 있다면 언제든 찾아오세요.' },

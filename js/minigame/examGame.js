@@ -2,7 +2,8 @@
 // 시험 데이터(문제, 합격 기준)는 생성할 때 받음 -> data/exams/ 참고
 // game.record = { passed, score, total } 를 컷신의 miniGame 동작(recordKey)이 저장 기록에 넣어 줌
 // 결과: 합격이면 success = true (컷신의 onSuccess), 불합격이면 false (onFailure)
-import { MiniGame, drawPanel } from './miniGame.js';
+import { MiniGame, drawPanel, drawStatus } from './miniGame.js';
+import { COLORS, font, fillRound } from '../ui/theme.js';
 
 const INPUT_GUARD_SECONDS = 0.3; // 시작/전환 직후 잘못 눌리는 것을 막는 시간
 const CONFIRM_KEYS = ['Enter', 'Space', 'KeyE'];
@@ -105,26 +106,24 @@ export class ExamGame extends MiniGame {
   renderQuestion(ctx, width) {
     const question = this.questions[this.index];
 
-    ctx.textAlign = 'center';
-    ctx.fillStyle = '#9ca3af';
-    ctx.font = '16px sans-serif';
-    ctx.fillText(`${this.index + 1} / ${this.questions.length}`, width / 2, 94);
+    drawStatus(ctx, width, `${this.index + 1} / ${this.questions.length}`, 88);
 
     // 문제
     ctx.textAlign = 'left';
-    ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 20px sans-serif';
+    ctx.fillStyle = COLORS.ink;
+    ctx.font = font(19, 700);
     const lines = wrapText(ctx, question.question, width - 120);
     lines.forEach((line, i) => ctx.fillText(line, 60, 134 + i * 28));
 
     // 선택지
-    ctx.font = '17px sans-serif';
     const top = 134 + lines.length * 28 + 14;
     question.choices.forEach((choice, i) => {
       const y = top + i * 56;
-      ctx.fillStyle = i === this.selected ? '#3b4a8a' : '#1f2937';
-      ctx.fillRect(60, y, width - 120, 46);
-      ctx.fillStyle = '#ffffff';
+      const isSelected = i === this.selected;
+      fillRound(ctx, 60, y, width - 120, 46, 9, isSelected ? COLORS.blueSoft : COLORS.item);
+      if (isSelected) fillRound(ctx, 60, y, 4, 46, [9, 0, 0, 9], COLORS.blue); // 선택 중인 항목의 파란색 포인트
+      ctx.fillStyle = isSelected ? COLORS.blue : COLORS.ink;
+      ctx.font = font(16, isSelected ? 600 : 500);
       const choiceLines = wrapText(ctx, `${i + 1}. ${choice}`, width - 150);
       choiceLines.slice(0, 2).forEach((line, j) => ctx.fillText(line, 76, y + (choiceLines.length > 1 ? 19 : 29) + j * 20));
     });
@@ -132,12 +131,12 @@ export class ExamGame extends MiniGame {
 
   renderResult(ctx, width, height) {
     ctx.textAlign = 'center';
-    ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 32px sans-serif';
+    ctx.fillStyle = COLORS.ink;
+    ctx.font = font(26, 700);
     ctx.fillText(`정답 : ${this.score} / ${this.questions.length}`, width / 2, height / 2 - 20);
 
-    ctx.fillStyle = this.passed ? '#86efac' : '#fca5a5';
-    ctx.font = 'bold 48px sans-serif';
-    ctx.fillText(this.passed ? '합격!' : '불합격...', width / 2, height / 2 + 50);
+    ctx.fillStyle = this.passed ? COLORS.green : COLORS.red;
+    ctx.font = font(44, 800);
+    ctx.fillText(this.passed ? '✓ 합격' : '불합격', width / 2, height / 2 + 50);
   }
 }

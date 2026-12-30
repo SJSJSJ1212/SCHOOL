@@ -1,4 +1,4 @@
-// 화면 전체를 덮는 막: 페이드(검게/밝게/하얗게)와 화면 가운데 큰 글자(제목 + 부제목) 표시
+// 화면 전체를 덮는 막: 페이드(검게/밝게/하얗게)와 화면 가운데 큰 글자(작은 머리글 + 제목 + 부제목) 표시
 // 컷신의 fadeOut / fadeIn / showTitle 동작이 사용함
 export class ScreenOverlay {
   constructor(container, events = null) {
@@ -9,13 +9,16 @@ export class ScreenOverlay {
     this.element = document.createElement('div');
     this.element.className = 'screen-overlay';
 
+    this.labelElement = document.createElement('div'); // 제목 위의 작은 글자 (예: Chapter 1, 없으면 비어 있음)
+    this.labelElement.className = 'screen-overlay-label';
+
     this.textElement = document.createElement('div'); // 큰 글자 (제목)
     this.textElement.className = 'screen-overlay-text';
 
     this.subtitleElement = document.createElement('div'); // 작은 글자 (부제목, 없으면 비어 있음)
     this.subtitleElement.className = 'screen-overlay-subtitle';
 
-    this.element.append(this.textElement, this.subtitleElement);
+    this.element.append(this.labelElement, this.textElement, this.subtitleElement);
     container.append(this.element);
 
     // 컷신이 끝나면 화면이 검게 남지 않도록 원래대로 되돌림 (안전장치, 단 holdBlack이면 유지)
@@ -36,19 +39,22 @@ export class ScreenOverlay {
     this.element.style.background = `rgb(${level}, ${level}, ${level})`;
   }
 
-  // 글자를 보여 줌 (subtitle은 생략 가능, 있으면 아래 줄에 표시 / color: 글자색, 생략하면 기본색)
-  showText(text, subtitle = '', color = '') {
+  // 글자를 보여 줌 (subtitle은 생략 가능, 있으면 아래 줄에 표시 / color: 글자색, 생략하면 기본색 / label: 제목 위의 작은 글자)
+  showText(text, subtitle = '', color = '', label = '') {
+    this.labelElement.textContent = label;
     this.textElement.textContent = text;
     this.subtitleElement.textContent = subtitle;
     this.textElement.style.color = color;
     this.subtitleElement.style.color = color;
-    this.textElement.classList.add('visible');
-    this.subtitleElement.classList.add('visible');
+    for (const element of this.textParts()) element.classList.add('visible');
   }
 
   hideText() {
-    this.textElement.classList.remove('visible');
-    this.subtitleElement.classList.remove('visible');
+    for (const element of this.textParts()) element.classList.remove('visible');
+  }
+
+  textParts() {
+    return [this.labelElement, this.textElement, this.subtitleElement];
   }
 
   reset() {

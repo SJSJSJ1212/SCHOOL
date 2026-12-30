@@ -1,9 +1,9 @@
-// 크레딧: 검은 화면 위에서 data/credits.js 내용이 천천히 위로 스크롤됨 (끝나면 완료, 건너뛰기 가능)
+// 크레딧: 검은 화면 위에서 data/credits.js 내용이 위로 스크롤됨 (끝나면 완료, 건너뛰기 가능)
 // 데이터: { type: 'credits' }
 import { Action } from './action.js';
 import { credits } from '../../data/credits.js';
 
-const SCROLL_SCREENS_PER_SECOND = 0.1; // 1초에 화면 높이의 10%씩 올라감
+const SCROLL_SCREENS_PER_SECOND = 0.25; // 1초에 화면 높이의 25%씩 올라감
 
 export class CreditsAction extends Action {
   start() {
@@ -23,7 +23,7 @@ export class CreditsAction extends Action {
         const heading = document.createElement('div');
         heading.textContent = section.heading;
         Object.assign(heading.style, {
-          color: '#fde68a', fontWeight: 'bold', marginTop: '2.4em',
+          color: '#9dbdf7', fontWeight: 'bold', marginTop: '2.4em',
           fontSize: section.big ? '2em' : '1.1em',
         });
         this.content.append(heading);

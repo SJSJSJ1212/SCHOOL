@@ -165,7 +165,7 @@ export const dialogues = {
     { speaker: '늘픔 동아리장', text: '아쉽지만 이번에는 불합격입니다.' },
   ],
 
-  // 동아리실 메인 캐릭터 (TODO: 실제 대사로 교체)
+  // 동아리실 메인 캐릭터 (찬환, 보성은 TODO: 실제 대사로 교체)
   chanhwan_club_intro: [
     { speaker: '찬환', text: 'TODO' },
   ],
@@ -173,7 +173,8 @@ export const dialogues = {
     { speaker: '보성', text: 'TODO' },
   ],
   seongju_club_intro: [
-    { speaker: '성주', text: 'TODO' },
+    { speaker: '성주', text: '돈까스 좋아해?' },
+    { speaker: '성주', text: '난 좋아해!' },
   ],
 };
 
@@ -189,7 +190,7 @@ function clubInterview({ club, interviewMap, clubMap, mainId, candidates }) {
   const candidateSteps = candidates.flatMap((candidate) => [
     { type: 'moveNpc', npcId: candidate.npcId, to: DESK_FRONT, speed: 100 },
     { type: 'dialogue', dialogueId: candidate.dialogueId },
-    { type: 'moveNpc', npcId: candidate.npcId, to: candidate.leaveTo, speed: 100 },
+    { type: 'moveNpc', npcId: candidate.npcId, to: candidate.leaveTo, speed: 100, first: 'x' },
   ]);
 
   return {

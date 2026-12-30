@@ -1,5 +1,6 @@
 // 약과 만들기: 화면에 나오는 재료의 키를 제한 시간 안에 누르기 (총 6번, 실수는 2번까지)
-import { MiniGame, drawPanel, drawResult } from './miniGame.js';
+import { MiniGame, drawPanel, drawStatus, drawResult } from './miniGame.js';
+import { COLORS, font, fillRound } from '../ui/theme.js';
 
 const INGREDIENTS = [
   { label: '밀가루', code: 'KeyA', key: 'A' },
@@ -47,23 +48,24 @@ export class YakgwaGame extends MiniGame {
   render(ctx, width, height) {
     drawPanel(ctx, width, height, '약과 만들기', '화면에 나온 재료의 키를 누르세요 (A S D F)');
 
-    ctx.textAlign = 'center';
-    ctx.fillStyle = '#ffffff';
-    ctx.font = '18px sans-serif';
-    ctx.fillText(`${Math.min(this.round + 1, ROUNDS)} / ${ROUNDS}   실수 ${this.mistakes} / ${MAX_MISTAKES}`, width / 2, 100);
+    drawStatus(ctx, width, `${Math.min(this.round + 1, ROUNDS)} / ${ROUNDS}   실수 ${this.mistakes} / ${MAX_MISTAKES}`);
 
-    ctx.fillStyle = '#fde68a';
-    ctx.font = 'bold 56px sans-serif';
-    ctx.fillText(this.current.label, width / 2, height / 2 - 10);
-    ctx.font = 'bold 40px sans-serif';
-    ctx.fillText(`[ ${this.current.key} ]`, width / 2, height / 2 + 50);
+    // 재료 이름과 눌러야 할 키
+    ctx.textAlign = 'center';
+    ctx.fillStyle = COLORS.ink;
+    ctx.font = font(48, 800);
+    ctx.fillText(this.current.label, width / 2, height / 2 - 30);
+    fillRound(ctx, width / 2 - 32, height / 2, 64, 64, 12, COLORS.blue);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = font(34, 700);
+    ctx.fillText(this.current.key, width / 2, height / 2 + 44);
 
     // 남은 시간 막대
     const barWidth = 360;
-    ctx.fillStyle = '#374151';
-    ctx.fillRect((width - barWidth) / 2, height / 2 + 90, barWidth, 14);
-    ctx.fillStyle = '#facc15';
-    ctx.fillRect((width - barWidth) / 2, height / 2 + 90, barWidth * Math.max(0, this.timeLeft / SECONDS_PER_ROUND), 14);
+    const barX = (width - barWidth) / 2;
+    const timeRatio = Math.max(0, this.timeLeft / SECONDS_PER_ROUND);
+    fillRound(ctx, barX, height / 2 + 94, barWidth, 12, 6, COLORS.track);
+    fillRound(ctx, barX, height / 2 + 94, barWidth * timeRatio, 12, 6, timeRatio < 0.3 ? COLORS.orange : COLORS.blue);
 
     drawResult(ctx, width, height, this.result);
   }

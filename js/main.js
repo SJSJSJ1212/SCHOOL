@@ -2,6 +2,7 @@
 import { Game } from './core/game.js';
 import { SaveManager } from './core/save.js';
 import { PlayerData } from './core/playerData.js';
+import { Settings } from './core/settings.js';
 import { TitleScreen } from './ui/titleScreen.js';
 import { NameInputScreen } from './ui/nameInputScreen.js';
 
@@ -20,7 +21,7 @@ async function chooseStart(title, saveManager, container) {
       return playerData; // 이어하기: 이름 입력 없이 저장된 이름 그대로 사용
     }
 
-    // 처음부터 하기: 저장이 있으면 확인 후 삭제
+    // 시작하기: 저장이 있으면 확인 후 삭제
     if (saveManager.hasSave()) {
       const ok = await title.confirm('정말 처음부터 시작하시겠습니까?', '기존 저장 데이터는 삭제됩니다.');
       if (!ok) continue;
@@ -39,13 +40,14 @@ async function main() {
   const canvas = document.getElementById('game-canvas');
   const container = canvas.parentElement;
   const saveManager = new SaveManager();
+  const settings = new Settings(container); // 볼륨, UI 크기 (타이틀과 게임에서 함께 사용)
 
-  const playerData = await chooseStart(new TitleScreen(container), saveManager, container);
+  const playerData = await chooseStart(new TitleScreen(container, settings), saveManager, container);
 
   // 게임 화면이 서서히 나타나도록 함
   canvas.style.opacity = '0';
   canvas.style.transition = 'opacity 0.5s';
-  new Game(canvas, playerData, saveManager).start();
+  new Game(canvas, playerData, saveManager, settings).start();
   requestAnimationFrame(() => requestAnimationFrame(() => (canvas.style.opacity = '1')));
 }
 

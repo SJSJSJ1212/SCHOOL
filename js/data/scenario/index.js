@@ -18,6 +18,7 @@ import * as midterm from './chapter1/midterm.js';
 import * as festivalStart from './chapter2/festivalStart.js';
 import * as festivalPrep from './chapter2/festivalPrep.js';
 import * as festivalDay from './chapter2/festivalDay.js';
+import * as afterFestival from './chapter2/afterFestival.js';
 import * as contest from './chapter3/contest.js';
 import * as certificateExam from './chapter4/certificateExam.js';
 import * as songdoWalk from './chapter4/songdoWalk.js';
@@ -25,4 +26,4 @@ import * as graduation from './chapter4/graduation.js';
 import * as common from './common.js';
 import * as legacy from './legacy.js';
 
-export const storyModules = [opening, classroomOpening, clubJoin, midterm, festivalStart, festivalPrep, festivalDay, contest, certificateExam, songdoWalk, graduation, common, legacy];
+export const storyModules = [opening, classroomOpening, clubJoin, midterm, festivalStart, festivalPrep, festivalDay, afterFestival, contest, certificateExam, songdoWalk, graduation, common, legacy];

@@ -1,9 +1,9 @@
-// 챕터 2 - 축제 당일: 이틀 후 -> 축제 당일 -> 부스 세 곳에서 시식 -> 퀘스트 완료 -> 2학년 요리대회(챕터 3)로 이어짐
+// 챕터 2 - 축제 당일: 이틀 후 -> 축제 당일 -> 부스 세 곳에서 시식 -> 퀘스트 완료 -> 교실(afterFestival.js)로 이어짐
 // 시작: 축제 준비 퀘스트 완료(festivalPrep.js) 또는 도움 거절(festivalStart.js) 뒤에 festivalDayOpening을 이어 붙임
 // 시식: 부스 주인에게 말을 걸어 대화가 끝나면(dialogueLinks.js) taste_* 컷신이 기록을 남기고 모두 먹었는지 확인
 // 기록: tasted_hanryuae / tasted_escoffier / tasted_neulpum = true (축제 당일 시작 때 false로 초기화)
 import { showChapterTransition } from '../../cutsceneParts.js';
-import { chapter3Opening } from '../chapter3/contest.js';
+import { afterFestivalOpening } from './afterFestival.js';
 
 const say = (speaker, ...texts) => texts.map((text) => ({ speaker, text }));
 
@@ -85,11 +85,11 @@ export const cutscenes = {
   ...tasteCutscenes,
   ...tasteChecks,
 
-  // 세 부스 모두 시식: 퀘스트 완료 -> 2학년 요리대회로 이어짐 (chapter3/contest.js)
+  // 세 부스 모두 시식: 퀘스트 완료 -> 축제가 끝난 뒤의 교실로 이어짐 (afterFestival.js)
   festival_day_complete: [
     { type: 'questComplete', questId: 'festival_day' },
     { type: 'wait', duration: 2 },
-    ...chapter3Opening,
+    ...afterFestivalOpening,
   ],
 };
 

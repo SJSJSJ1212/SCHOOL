@@ -4,7 +4,7 @@
 //         { type: 'fadeOut', duration: 2, hold: true }   hold: 컷신이 끝나도 막을 유지 (다음 fadeIn까지)
 //         { type: 'fadeIn', duration: 2 }
 //         { type: 'showTitle', text: '1학년 - 2학기', subtitle: '<축제 시즌>', duration: 3, color: '#000000' }
-//           subtitle, color(글자색)는 생략 가능, duration은 생략하면 2.5초
+//           subtitle, color(글자색), label(제목 위의 작은 글자, 예: 'Chapter 1')은 생략 가능, duration은 생략하면 2.5초
 import { Action } from './action.js';
 
 const DEFAULT_FADE_SECONDS = 1.5;
@@ -86,7 +86,8 @@ export class FadeInAction extends FadeAction {
 export class ShowTitleAction extends Action {
   start() {
     this.elapsed = 0;
-    this.context.overlay.showText(this.params.text, this.params.subtitle, this.params.color);
+    const { text, subtitle, color, label } = this.params;
+    this.context.overlay.showText(text, subtitle, color, label);
   }
 
   update(deltaTime) {

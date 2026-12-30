@@ -11,4 +11,18 @@ export const dialogueCutscenes = {
   festival_day_chanhwan_taste: 'taste_hanryuae',
   festival_day_boseong_taste: 'taste_escoffier',
   festival_day_seongju_taste: 'taste_neulpum',
+
+  // 축제가 끝난 뒤의 교실 (afterFestival.js)
+  class_event_argue: 'class_event_argue',
+  class_event_sleep: 'class_event_sleep',
+  class_event_late: 'class_event_late',
+
+  // 자격증 시험 공부: 친구들의 힌트 (certificateExam.js)
+  exam_hint_seongju: 'exam_hint_seongju',
+  exam_hint_boseong: 'exam_hint_boseong',
+  exam_hint_chanhwan: 'exam_hint_chanhwan',
+  exam_hint_minseo: 'exam_hint_minseo',
+  exam_hint_minji: 'exam_hint_minji',
+  exam_hint_gwangbin: 'exam_hint_gwangbin',
+  exam_hint_taehun: 'exam_hint_taehun',
 };

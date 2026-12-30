@@ -1,4 +1,6 @@
 // 플레이어 근처의 상호작용 대상을 찾고, E를 누르면 interact()를 호출
+import { COLORS, font, drawGlass, fillRound } from '../ui/theme.js';
+
 export class PlayerInteractionManager {
   // context: interact()에 전달할 시스템 모음
   constructor(context) {
@@ -49,18 +51,29 @@ export class PlayerInteractionManager {
     const target = this.target;
     if (!target) return;
 
-    const text = `E : ${target.prompt}`;
-    const centerX = target.x + target.width / 2;
-
     ctx.save();
-    ctx.font = '14px sans-serif';
-    const boxWidth = ctx.measureText(text).width + 16;
+    ctx.font = font(13, 600);
 
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.75)';
-    ctx.fillRect(centerX - boxWidth / 2, target.y - 28, boxWidth, 22);
-    ctx.fillStyle = '#ffffff';
+    // [E] 대화  처럼 키를 파란색 칸으로 구분
+    const keySize = 16;
+    const boxWidth = keySize + 6 + ctx.measureText(target.prompt).width + 16;
+    const boxHeight = 24;
+    const x = target.x + target.width / 2 - boxWidth / 2;
+    const y = target.y - boxHeight - 8;
+
+    drawGlass(ctx, x, y, boxWidth, boxHeight, { radius: 8, alpha: 0.85 });
+    fillRound(ctx, x + 6, y + 4, keySize, keySize, 5, COLORS.blue);
+
+    ctx.textBaseline = 'middle';
     ctx.textAlign = 'center';
-    ctx.fillText(text, centerX, target.y - 12);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = font(11, 700);
+    ctx.fillText('E', x + 6 + keySize / 2, y + boxHeight / 2 + 0.5);
+
+    ctx.textAlign = 'left';
+    ctx.fillStyle = COLORS.ink;
+    ctx.font = font(13, 600);
+    ctx.fillText(target.prompt, x + 6 + keySize + 6, y + boxHeight / 2 + 0.5);
     ctx.restore();
   }
 }

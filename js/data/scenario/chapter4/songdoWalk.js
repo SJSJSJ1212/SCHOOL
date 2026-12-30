@@ -6,6 +6,12 @@
 import { graduationOpening } from './graduation.js';
 
 export const dialogues = {
+  // 도착했을 때: 어디로 가야 하는지 알려 줌
+  beach_start: [
+    { speaker: '보성', text: '우와, 바다다!' },
+    { speaker: '태훈', text: '저기 오른쪽 끝까지 다 같이 걸어가 보자!' },
+  ],
+
   beach_memory_1: [
     { speaker: '찬환', text: '입학식 때는 서로 어색했는데...' },
     { speaker: '찬환', text: '벌써 졸업이라니.' },
@@ -46,6 +52,7 @@ export const songdoOpening = [
   { type: 'sceneTransition', mapId: 'songdo_beach' },
   { type: 'wait', duration: 1 },
   { type: 'fadeIn', duration: 2 },
+  { type: 'dialogue', dialogueId: 'beach_start' },
   { type: 'questStart', questId: 'songdo_walk' },
 ];
 
@@ -69,15 +76,15 @@ export const cutscenes = {
     { type: 'wait', duration: 1.5 },
     { type: 'showTitle', text: '<졸업식>', color: '#000000', duration: 3 },
     { type: 'fadeOut', duration: 2.5, color: 'black', hold: true },
-        // 졸업식장으로 이어짐 (graduation.js): 검은 화면 동안 이동 -> 밝아지며 졸업식 시작
+    // 졸업식장으로 이어짐 (graduation.js): 검은 화면 동안 이동 -> 밝아지며 졸업식 시작
     ...graduationOpening,
   ],
 };
 
 export const quests = {
   songdo_walk: {
-    title: '송도 바닷가',
-    objective: '친구들과 바닷가를 걸으며 추억을 돌아보자.',
+    title: '다 같이 바다를 둘러보자.',
+    objective: '친구들과 함께 오른쪽 끝까지 걸어가자. →',
     type: 'main',
   },
 };

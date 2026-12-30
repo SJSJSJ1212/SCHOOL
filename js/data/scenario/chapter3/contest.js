@@ -1,24 +1,11 @@
 // 챕터 3 - 2학년 <요리대회>
-// 흐름: 챕터 전환 -> 대회장 -> 예선(보성, 쉬움) -> 결승(성주, 어려움) -> 메달 -> 암전(다음 챕터 준비)
-// 시작: 컷신 chapter3_start를 재생 (축제 당일 이벤트가 만들어지면 그 마지막에 ...chapter3Opening을 이어 붙이면 됨)
+// 흐름: 챕터 전환 -> 대회장 -> 예선(보성, 쉬움) -> 결승(성주, 어려움) -> 결과 발표(안성재, 구익쌤) -> 메달 -> 암전(다음 챕터 준비)
+// 시작: 축제가 끝난 뒤 교실에서 구익쌤의 공지(chapter2/afterFestival.js)가 끝나면 chapter3Opening이 이어서 재생됨
 // 기록: contest_final_cleared(결승 성공 여부) / contest_medal / chapter3_done = true
 import { showChapterTransition } from '../../cutsceneParts.js';
 import { chapter4Opening } from '../chapter4/certificateExam.js';
 
 export const dialogues = {
-  // 시작 연결용 대화 (축제 당일 이벤트 완성 전까지 구익쌤에게 말을 걸어 시작)
-  kim_contest_ready: [
-    { speaker: '구익쌤', text: '축제도 끝났으니, 이제 교내 요리대회를 열 거다.' },
-    {
-      speaker: '구익쌤',
-      text: '너도 참가할 거지?',
-      choices: [
-        { text: '참가한다.', value: 'join', cutscene: 'chapter3_start' },
-        { text: '조금 이따가.', value: 'later' },
-      ],
-    },
-  ],
-
   contest_intro: [
     { speaker: '구익쌤', text: '자, 조용! 지금부터 교내 요리대회를 시작하겠다.' },
     { speaker: '구익쌤', text: '심사는 안성재 심사위원님과 내가 맡는다.' },
@@ -44,11 +31,33 @@ export const dialogues = {
     { speaker: '성주', text: '...귀찮지만, 이번엔 진심으로 해 볼게.' },
     { speaker: '안성재', text: '결승은 난이도가 높습니다. 끝까지 최선을 다하세요.' },
   ],
+  // 결과 발표: 뜸을 들인 뒤 우승자를 부름 (win: 플레이어 우승 / lose: 성주 우승)
+  contest_result_open: [
+    { speaker: '구익쌤', text: '모두 수고했다. 결과를 발표하겠다.' },
+    { speaker: '안성재', text: '우승은...' },
+  ],
+  contest_result_win: [
+    { speaker: '안성재', text: '{playerName}!' },
+    { speaker: '구익쌤', text: '우승 축하한다, {playerName}!' },
+  ],
+  contest_result_lose: [
+    { speaker: '안성재', text: '성주!' },
+    { speaker: '구익쌤', text: '정말 한 끗 차이였다. 둘 다 훌륭했다!' },
+  ],
   contest_final_medal: [
-    { speaker: '성주', text: '훌륭한 Dish였어.ㅎ' },
+    { speaker: '', text: '성주가 웃으며 다가온다.' },
+    { speaker: '성주', text: '훌륭한 Dish였어.' },
     { speaker: '성주', text: '축하해!' },
-    { speaker: '성주', text: '자, 이건 내가 직접 걸어 줄게.' },
-    { speaker: '나', text: '어...? 이걸 나한테...?' },
+  ],
+  // 플레이어가 졌을 때: 우승한 성주가 자기 메달을 걸어 줌
+  contest_final_medal_lose: [
+    { speaker: '', text: '성주가 웃으며 다가온다.' },
+    { speaker: '성주', text: '훌륭한 Dish였어.' },
+    { speaker: '성주', text: '이 메달은 네가 거는 게 맞는 것 같아. 결승까지 온 거, 축하해!' },
+  ],
+  contest_medal_given: [
+    { speaker: '', text: '성주가 목에 메달을 걸어 주었다.' },
+    { speaker: '{playerName}', text: '어...? 이걸 나한테...? 고마워!' },
   ],
   contest_judges_end: [
     { speaker: '안성재', text: '좋은 요리였습니다. 맛에서 노력이 느껴졌어요.' },
@@ -78,16 +87,32 @@ const finalGame = {
   type: 'miniGame',
   id: 'contestHard',
   onSuccess: 'contest_final_win',
-  onFailure: 'contest_final_lose', // 시간이 지나거나 실패해도 같은 엔딩으로 이어짐
+  onFailure: 'contest_final_lose', // 시간이 지나거나 실패해도 결과 발표로 이어짐
 };
 
-// 결승이 끝난 뒤의 공통 연출 (결과와 관계없이 재생)
-const contestEnding = [
+// 결승이 끝난 뒤의 연출: 심사위원의 결과 발표 -> 성주가 다가와 메달을 걸어 줌 -> 마무리
+//   result: 'contest_result_win' / 'contest_result_lose' (우승자 발표), medal: 성주가 다가와서 하는 말
+const contestEnding = ({ result, medal }) => [
   { type: 'wait', duration: 0.5 },
-  { type: 'moveNpc', npcId: 'friend_seongju', to: { col: 10, row: 9 }, speed: 100 }, // 성주가 플레이어 옆으로 다가옴
-  { type: 'dialogue', dialogueId: 'contest_final_medal' },
+  // 구익쌤과 안성재가 함께 무대 앞으로 나와 발표
+  { type: 'cameraFocus', target: { col: 9, row: 5 } },
+  { type: 'moveNpc', npcId: 'teacher_kim', to: { col: 8, row: 4 }, speed: 100 },
+  { type: 'moveNpc', npcId: 'judge_ahn', to: { col: 11, row: 4 }, speed: 100 },
+  { type: 'dialogue', dialogueId: 'contest_result_open' },
+  { type: 'wait', duration: 2 }, // 뜸 들이기
+  { type: 'dialogue', dialogueId: result },
+  { type: 'wait', duration: 0.5 },
+
+  // 성주가 플레이어 옆으로 다가와 메달을 걸어 줌
+  { type: 'cameraFocus', target: 'player' },
+  { type: 'moveNpc', npcId: 'friend_seongju', to: { col: 11, row: 9 }, speed: 100 },
+  { type: 'dialogue', dialogueId: medal },
+  { type: 'moveNpc', npcId: 'friend_seongju', to: { col: 10, row: 9 }, speed: 60 }, // 바로 앞까지 다가섬
+  { type: 'wait', duration: 0.8 },
   { type: 'giveItem', itemId: 'medal_contest' },
   { type: 'setRecord', key: 'contest_medal', value: true },
+  { type: 'dialogue', dialogueId: 'contest_medal_given' },
+  { type: 'wait', duration: 0.5 },
   { type: 'dialogue', dialogueId: 'contest_judges_end' },
   { type: 'dialogue', dialogueId: 'contest_celebration' },
   { type: 'wait', duration: 1 },
@@ -95,16 +120,16 @@ const contestEnding = [
   { type: 'questComplete', questId: 'contest' },
   // 검은 화면 유지 (hold): 다음 챕터의 fadeIn이 나올 때까지 그대로 둠
   { type: 'fadeOut', duration: 2.5, hold: true },
-    // 챕터 4로 이어짐: 이미 검은 화면에서 "시간은 빠르게 흘러..." -> 3학년 <졸업 시즌> -> 3학년 6반 교실 -> 시험
+  // 챕터 4로 이어짐: 이미 검은 화면에서 "시간은 빠르게 흘러..." -> 3학년 <졸업 시즌> -> 3학년 6반 교실(시험 공부)
   ...chapter4Opening,
 ];
 
 // 챕터 전환 + 대회 시작 (다른 컷신 끝에 이어 붙일 수 있게 배열로 내보냄)
 export const chapter3Opening = [
   ...showChapterTransition({
-    timeText: '즐거운 축제였다.',
     title: '2학년',
     subtitle: '<요리대회>',
+    chapter: 3,
     whileBlack: [{ type: 'sceneTransition', mapId: 'contest_hall' }],
   }),
   { type: 'questStart', questId: 'contest' },
@@ -123,8 +148,14 @@ export const cutscenes = {
     { type: 'dialogue', dialogueId: 'contest_final_announce' },
     finalGame,
   ],
-  contest_final_win: [{ type: 'setRecord', key: 'contest_final_cleared', value: true }, ...contestEnding],
-  contest_final_lose: [{ type: 'setRecord', key: 'contest_final_cleared', value: false }, ...contestEnding],
+  contest_final_win: [
+    { type: 'setRecord', key: 'contest_final_cleared', value: true },
+    ...contestEnding({ result: 'contest_result_win', medal: 'contest_final_medal' }),
+  ],
+  contest_final_lose: [
+    { type: 'setRecord', key: 'contest_final_cleared', value: false },
+    ...contestEnding({ result: 'contest_result_lose', medal: 'contest_final_medal_lose' }),
+  ],
 };
 
 export const quests = {

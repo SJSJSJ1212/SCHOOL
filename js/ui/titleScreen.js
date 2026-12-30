@@ -1,12 +1,17 @@
-// 타이틀 화면: 게임 제목 + 메뉴(처음부터 하기 / 이어하기) + 확인 창 + 안내 메시지
+// 타이틀 화면: 게임 제목 + 메뉴(시작하기 / 이어하기 / 설정 / 제작진) + 확인 창 + 안내 메시지
 // 조작: 위/아래(W, S)로 선택, Enter / E / Space로 결정, 마우스도 가능
+import { Notice } from './notice.js';
+import { openSettings } from './settingsPanel.js';
+import { openCredits } from './creditsPanel.js';
+
 const MENU_ITEMS = [
-  { id: 'new', label: '처음부터 하기' },
+  { id: 'new', label: '시작하기' },
   { id: 'continue', label: '이어하기' },
+  { id: 'settings', label: '설정' },
+  { id: 'credits', label: '제작진' },
 ];
 
 const FADE_MS = 400; // 화면이 사라지는 시간 (css의 transition 시간과 맞춤)
-const NOTICE_MS = 2000; // 안내 메시지가 보이는 시간
 
 const UP_KEYS = ['ArrowUp', 'ArrowLeft', 'w', 'W', 'a', 'A'];
 const DOWN_KEYS = ['ArrowDown', 'ArrowRight', 's', 'S', 'd', 'D'];
@@ -20,7 +25,10 @@ function create(tag, className, text = '') {
 }
 
 export class TitleScreen {
-  constructor(container) {
+  constructor(container, settings) {
+    this.container = container;
+    this.settings = settings;
+
     this.element = create('div', 'title-screen');
     this.element.hidden = true;
 
@@ -28,23 +36,22 @@ export class TitleScreen {
 
     // 메인 메뉴
     this.menu = create('div', 'title-menu');
-    this.menuButtons = MENU_ITEMS.map((item) => create('button', 'title-button', item.label));
+    this.menuButtons = MENU_ITEMS.map((item) => create('button', 'button', item.label));
     this.menu.append(...this.menuButtons);
 
     // 확인 창 (예 / 아니오)
-    this.dialog = create('div', 'title-dialog');
+    this.dialog = create('div', 'title-dialog glass glass-strong');
     this.dialog.hidden = true;
-    this.dialogText = create('p', 'title-dialog-text');
-    this.dialogSub = create('p', 'title-dialog-sub');
-    this.dialogButtons = ['예', '아니오'].map((label) => create('button', 'title-button', label));
-    const dialogRow = create('div', 'title-dialog-row');
+    this.dialogText = create('p', 'modal-title');
+    this.dialogSub = create('p', 'modal-text');
+    this.dialogButtons = ['예', '아니오'].map((label) => create('button', 'button', label));
+    const dialogRow = create('div', 'modal-actions row');
     dialogRow.append(...this.dialogButtons);
     this.dialog.append(this.dialogText, this.dialogSub, dialogRow);
 
     // 안내 메시지 (예: 저장된 게임이 없습니다.)
-    this.notice = create('p', 'title-notice');
-
-    this.element.append(logo, this.menu, this.dialog, this.notice);
+    this.element.append(logo, this.menu, this.dialog);
+    this.notice = new Notice(this.element);
     container.append(this.element);
 
     this.active = false; // 키 입력을 받는 중인지
@@ -52,7 +59,6 @@ export class TitleScreen {
     this.index = 0; // 선택 중인 버튼 번호
     this.menuIndex = 0; // 메인 메뉴에서 마지막으로 선택한 번호 (돌아왔을 때 유지)
     this.onActivate = null;
-    this.noticeTimer = null;
 
     document.addEventListener('keydown', (event) => this.handleKey(event));
   }
@@ -70,7 +76,11 @@ export class TitleScreen {
         this.menuButtons,
         (index) => {
           this.menuIndex = index;
-          resolve(MENU_ITEMS[index].id);
+          const { id } = MENU_ITEMS[index];
+          // 설정과 제작진은 창만 열고 타이틀 화면에 그대로 머무름
+          if (id === 'settings') openSettings(this.container, this.settings);
+          else if (id === 'credits') openCredits(this.container);
+          else resolve(id);
         },
         this.menuIndex
       );
@@ -99,11 +109,7 @@ export class TitleScreen {
 
   // 안내 메시지를 잠깐 보여 줌
   notify(message) {
-    this.notice.textContent = message;
-    clearTimeout(this.noticeTimer);
-    this.noticeTimer = setTimeout(() => {
-      this.notice.textContent = '';
-    }, NOTICE_MS);
+    this.notice.show(message, 'warning');
   }
 
   // 화면을 서서히 숨김 (다 사라지면 끝남)

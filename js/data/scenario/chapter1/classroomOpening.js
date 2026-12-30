@@ -60,7 +60,7 @@ const walkOutTogether = [
   focusNpc('friend_seongju'),
   ...npcWalk('friend_seongju', OUT),
   { type: 'cameraFocus', target: 'player' },
-  { type: 'movePlayer', to: { col: 7, row: 7 }, speed: WALK_SPEED },
+  { type: 'movePlayer', to: { col: 7, row: 7 }, speed: WALK_SPEED, first: 'x' },
   { type: 'movePlayer', to: OUT, speed: WALK_SPEED },
 ];
 
@@ -95,6 +95,7 @@ export const cutscenes = {
     ...showChapterTransition({
       title: '1학년 1학기',
       subtitle: '<입학>',
+      chapter: 1,
       fadeOut: 0, // 바로 검은 화면에서 시작 (교실이 먼저 보이지 않게)
       blackHold: 0.5,
       whileBlack: [

@@ -7,6 +7,9 @@ export class NameInputScreen {
     this.element.className = 'name-screen';
     this.element.hidden = true;
 
+    const panel = document.createElement('div');
+    panel.className = 'name-panel glass glass-strong';
+
     const message = document.createElement('p');
     message.className = 'name-message';
     message.textContent = '이름을 입력해주세요.';
@@ -19,10 +22,11 @@ export class NameInputScreen {
 
     this.button = document.createElement('button');
     this.button.type = 'button';
-    this.button.className = 'name-button';
+    this.button.className = 'button';
     this.button.textContent = '확인';
 
-    this.element.append(message, this.input, this.button);
+    panel.append(message, this.input, this.button);
+    this.element.append(panel);
     container.append(this.element);
   }
 

@@ -16,7 +16,6 @@ const BOOTH_RULES = {
 // 그 밖의 인물의 축제 당일 대사
 const DAY_DIALOGUES = {
   friend_taehun: 'festival_day_taehun',
-  teacher_kim: 'festival_day_kim',
   student_a: 'festival_day_student_a',
   student_b: 'festival_day_student_b',
   student_c: 'festival_day_student_c',
@@ -26,9 +25,13 @@ const DAY_DIALOGUES = {
 export const mapAFestivalDay = {
   ...mapAFestival,
   name: '맵 A (축제 당일)',
-  npcs: mapAFestival.npcs.map((npc) => ({
-    ...npc,
-    dialogueRules: BOOTH_RULES[npc.id] ?? [],
-    dialogueId: DAY_DIALOGUES[npc.id] ?? npc.dialogueId,
-  })),
+  npcs: [
+    ...mapAFestival.npcs.map((npc) => ({
+      ...npc,
+      dialogueRules: BOOTH_RULES[npc.id] ?? [],
+      dialogueId: DAY_DIALOGUES[npc.id] ?? npc.dialogueId,
+    })),
+    // 구익쌤은 축제 준비 때는 없고 당일에만 나옴
+    { id: 'teacher_kim', col: 20, row: 13, dialogueId: 'festival_day_kim' },
+  ],
 };

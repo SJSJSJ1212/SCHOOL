@@ -1,3 +1,5 @@
+import { font } from '../ui/theme.js';
+
 // 상호작용 가능한 모든 오브젝트의 부모 클래스
 // 새 오브젝트는 이 클래스를 상속하고 interact()만 구현하면 동작함
 const DEFAULT_INTERACTION_RADIUS = 56; // 중심 사이 거리(픽셀)
@@ -32,7 +34,7 @@ export class Interactable {
     if (this.label) {
       ctx.save();
       ctx.fillStyle = '#ffffff';
-      ctx.font = '12px sans-serif';
+      ctx.font = font(12, 600);
       ctx.textAlign = 'center';
       ctx.fillText(this.label, this.x + this.width / 2, this.y + this.height + 14);
       ctx.restore();

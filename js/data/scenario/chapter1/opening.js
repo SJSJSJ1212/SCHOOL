@@ -84,7 +84,7 @@ const clubIntro = [
   { type: 'moveNpc', npcId: 'club_hanryuae_leader', to: { col: 15, row: 5 }, speed: 90 },
   { type: 'dialogue', dialogueId: 'speech_hanryuae' },
   { type: 'dialogue', dialogueId: 'reaction_hanryuae' },
-  { type: 'moveNpc', npcId: 'club_hanryuae_leader', to: { col: 11, row: 2 }, speed: 90 },
+  { type: 'moveNpc', npcId: 'club_hanryuae_leader', to: { col: 11, row: 2 }, speed: 90, first: 'x' },
   { type: 'wait', duration: 0.5 },
 
   // 2. 양식동아리 '에스코피에'
@@ -100,7 +100,7 @@ const clubIntro = [
   { type: 'moveNpc', npcId: 'club_neulpum_leader', to: { col: 15, row: 5 }, speed: 90 },
   { type: 'dialogue', dialogueId: 'speech_neulpum' },
   { type: 'dialogue', dialogueId: 'reaction_player' },
-  { type: 'moveNpc', npcId: 'club_neulpum_leader', to: { col: 19, row: 2 }, speed: 90 },
+  { type: 'moveNpc', npcId: 'club_neulpum_leader', to: { col: 19, row: 2 }, speed: 90, first: 'x' },
   { type: 'wait', duration: 0.5 },
 
   // 마무리: 선생님의 말 후 퀘스트 시작
