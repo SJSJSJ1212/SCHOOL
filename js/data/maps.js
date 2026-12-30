@@ -10,6 +10,7 @@ import { clubNeulpum } from './maps/clubNeulpum.js';
 import { interviewHanryuae } from './maps/interviewHanryuae.js';
 import { interviewEscoffier } from './maps/interviewEscoffier.js';
 import { interviewNeulpum } from './maps/interviewNeulpum.js';
+import { contestHall } from './maps/contestHall.js';
 
 export const startMapId = 'mapA'; // 게임을 시작하는 맵
 
@@ -25,4 +26,5 @@ export const maps = {
   interview_room_hanryuae: interviewHanryuae,
   interview_room_escoffier: interviewEscoffier,
   interview_room_neulpum: interviewNeulpum,
+  contest_hall: contestHall, // 챕터 3: 요리대회장
 };

@@ -3,6 +3,7 @@
 // 폴더 규칙
 //   scenario/chapter1/  챕터 1의 이벤트 (파일 하나 = 이벤트 하나: 대화 + 컷신 + 퀘스트)
 //   scenario/chapter2/  챕터 2의 이벤트
+//   scenario/chapter3/  챕터 3의 이벤트
 //   scenario/common.js  평소 대화
 //   scenario/legacy.js  옛 테스트 내용 (정리 예정)
 //
@@ -14,7 +15,8 @@ import * as clubJoin from './chapter1/clubJoin.js';
 import * as midterm from './chapter1/midterm.js';
 import * as festivalStart from './chapter2/festivalStart.js';
 import * as festivalPrep from './chapter2/festivalPrep.js';
+import * as contest from './chapter3/contest.js';
 import * as common from './common.js';
 import * as legacy from './legacy.js';
 
-export const storyModules = [opening, clubJoin, midterm, festivalStart, festivalPrep, common, legacy];
+export const storyModules = [opening, clubJoin, midterm, festivalStart, festivalPrep, contest, common, legacy];

@@ -11,6 +11,9 @@ export const characters = {
   friend_seongju: { id: 'friend_seongju', name: '성주', dialogueId: 'seongju_club_intro', color: '#f0abfc' },
   teacher_kim: { id: 'teacher_kim', name: '구익쌤', dialogueId: 'kim_intro', color: '#34d399' },
 
+  // 요리대회 심사위원 (챕터 3)
+  judge_ahn: { id: 'judge_ahn', name: '안성재', dialogueId: 'contest_judge_talk', color: '#e5e7eb' },
+
   // 축제 준비 중인 학생들 (이름 없는 엑스트라)
   student_a: { id: 'student_a', name: '학생', dialogueId: 'festival_student_a', color: '#94a3b8' },
   student_b: { id: 'student_b', name: '학생', dialogueId: 'festival_student_b', color: '#7dd3fc' },

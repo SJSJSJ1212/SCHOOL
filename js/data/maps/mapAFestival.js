@@ -72,7 +72,16 @@ export const mapAFestival = {
     // ===== 그 밖의 인물 =====
     // 태훈: 부스들을 구경하며 한 칸씩 돌아다님
     { id: 'friend_taehun', col: 14, row: 12, dialogueId: 'festival_taehun_walk', wander: { range: 3, interval: 1.5 } },
-    { id: 'teacher_kim', col: 20, row: 13, dialogueId: 'festival_kim_walk' },
+        // (임시) 축제 당일 이벤트가 생기기 전까지: 구익쌤에게 말을 걸어 챕터 3(요리대회) 시작
+    {
+      id: 'teacher_kim', col: 20, row: 13, dialogueId: 'festival_kim_walk',
+      dialogueRules: [
+        {
+          when: { hasClub: true, quest: { id: 'midterm', state: 'completed' }, record: { key: 'chapter3_done', exists: false } },
+          dialogueId: 'kim_contest_ready',
+        },
+      ],
+    },
     { id: 'student_a', col: 7, row: 9 },
     { id: 'student_b', col: 24, row: 9 },
     { id: 'student_c', col: 9, row: 15 },

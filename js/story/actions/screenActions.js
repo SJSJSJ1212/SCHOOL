@@ -1,8 +1,8 @@
 // 화면 연출: 천천히 검게(fadeOut) / 천천히 밝게(fadeIn) / 화면 가운데에 큰 글자 표시(showTitle)
 // 데이터: { type: 'fadeOut', duration: 2 }   duration은 초 (생략하면 1.5초)
+//         { type: 'fadeOut', duration: 2, hold: true }   hold: 컷신이 끝나도 검은 화면 유지 (다음 fadeIn까지)
 //         { type: 'fadeIn', duration: 2 }
-//         { type: 'showTitle', text: '1학년 - 2학기', subtitle: '<축제 시즌>', duration: 3 }
-//           subtitle은 생략 가능, duration은 생략하면 2.5초
+//         { type: 'showTitle', text: '1학년 - 2학기', duration: 2.5 }   (생략하면 2.5초)
 import { Action } from './action.js';
 
 const DEFAULT_FADE_SECONDS = 1.5;
@@ -20,6 +20,7 @@ class FadeAction extends Action {
   start() {
     this.elapsed = 0;
     this.from = this.context.overlay.opacity;
+    this.context.overlay.holdBlack = false;
     if ((this.params.duration ?? DEFAULT_FADE_SECONDS) <= 0) this.skip();
   }
 
@@ -29,12 +30,18 @@ class FadeAction extends Action {
     this.elapsed += deltaTime;
     const t = Math.min(1, this.elapsed / (this.params.duration ?? DEFAULT_FADE_SECONDS));
     this.context.overlay.setOpacity(this.from + (this.target - this.from) * smooth(t));
-    if (t >= 1) this.finished = true;
+    if (t >= 1) this.complete();
   }
 
   // 건너뛰면 바로 목표 상태로
   skip() {
     this.context.overlay.setOpacity(this.target);
+    this.complete();
+  }
+
+  complete() {
+    // 컷신이 끝나도 검게 유지할지 (fadeOut의 hold 옵션)
+    this.context.overlay.holdBlack = this.target === 1 && Boolean(this.params.hold);
     this.finished = true;
   }
 
@@ -59,7 +66,7 @@ export class FadeInAction extends FadeAction {
 export class ShowTitleAction extends Action {
   start() {
     this.elapsed = 0;
-    this.context.overlay.showText(this.params.text, this.params.subtitle);
+    this.context.overlay.showText(this.params.text);
   }
 
   update(deltaTime) {
