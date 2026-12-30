@@ -1,5 +1,6 @@
 // 게임 전체를 관리: Canvas 초기화, 게임 루프, 업데이트, 그리기
 import { InputManager } from './input.js';
+import { isMobile } from './controlMode.js';
 import { EventBus } from './events.js';
 import { Player } from '../world/player.js';
 import { preloadSprites } from '../world/characterSprite.js';
@@ -19,6 +20,7 @@ import { QuestHud } from '../ui/questHud.js';
 import { PlayerNameHud } from '../ui/playerNameHud.js';
 import { PauseMenu } from '../ui/pauseMenu.js';
 import { Notice } from '../ui/notice.js';
+import { TouchControls } from '../ui/touchControls.js';
 import { ScreenOverlay } from '../ui/screenOverlay.js';
 import { audio } from '../audio/audioManager.js';
 import { BgmDirector } from '../audio/bgmDirector.js';
@@ -132,6 +134,16 @@ export class Game {
 
     // 미니게임: 컷신의 miniGame 동작이 시작하고, 실행 중에는 Game이 이 매니저만 갱신함
     this.minigames = new MiniGameManager(miniGames);
+    // 모바일 조작 버튼 (컴퓨터 모드에서는 css가 숨김)
+    this.touch = new TouchControls(this.input);
+    canvas.addEventListener('pointerdown', (event) => {
+      if (!isMobile() || !this.minigames.isActive || this.pauseMenu.isOpen) return;
+      const rect = canvas.getBoundingClientRect();
+      this.minigames.tap(
+        ((event.clientX - rect.left) / rect.width) * SCREEN_WIDTH,
+        ((event.clientY - rect.top) / rect.height) * SCREEN_HEIGHT
+      );
+    });
 
     // 오브젝트의 interact()와 컷신 Action이 함께 쓰는 시스템 모음
     this.systems = {
@@ -318,6 +330,23 @@ export class Game {
     this.nameHud.update();
     this.questHud.update();
     this.canvas.parentElement.dataset.mode = this.cutscene.isPlaying() ? 'cutscene' : 'explore';
+    if (isMobile()) this.updateTouchControls();
+  }
+
+  // 모바일 버튼의 글자를 지금 할 수 있는 일에 맞춤
+  updateTouchControls() {
+    const playing = this.minigames.isActive;
+    const actionLabel = playing
+      ? this.minigames.active.touchActionLabel
+      : this.dialogue.isActive
+        ? (this.dialogue.choices.length > 0 ? '선택' : '다음')
+        : (this.interaction.target?.prompt ?? '상호작용');
+    this.touch.update({
+      actionLabel,
+      menuLabel: this.cutscene.isPlaying() && !playing ? '건너뛰기' : '메뉴',
+      touchKeys: playing ? this.minigames.active.touchKeys : null,
+      paused: this.pauseMenu.isOpen,
+    });
   }
 
   // 선택 결과 처리: 선택지에 cutscene이 지정되어 있으면 그 컷신을 재생

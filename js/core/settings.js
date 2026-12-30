@@ -1,8 +1,11 @@
-// 게임 설정(볼륨, UI 크기): 저장 데이터와 별도로 브라우저에 보관하므로 "시작하기"로 저장을 지워도 유지됨
+// 게임 설정(조작 방식, 볼륨, UI 크기): 저장 데이터와 별도로 브라우저에 보관하므로 "시작하기"로 저장을 지워도 유지됨
 // 소리를 추가할 때는 settings.get('bgm') / settings.get('sfx') (0~100)를 읽고, onChange로 바뀐 값을 받으면 됨
+import { looksLikeMobile, setControlMode } from './controlMode.js';
+
 const SETTINGS_KEY = 'school-game-settings';
 
 const DEFAULTS = {
+  control: null, // 조작 방식: 'pc' / 'mobile' (null: 아직 고르지 않음)
   bgm: 70, // BGM 볼륨 (0 ~ 100)
   sfx: 70, // 효과음 볼륨 (0 ~ 100)
   uiSize: 'normal', // 'small' / 'normal' / 'large'
@@ -36,6 +39,7 @@ export class Settings {
 
   // 크기는 css의 [data-ui-size]가 처리
   apply() {
+    setControlMode(this.values.control ?? (looksLikeMobile() ? 'mobile' : 'pc'));
     this.container.dataset.uiSize = this.values.uiSize;
   }
 
